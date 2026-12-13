@@ -4,7 +4,7 @@ platform: web
 targets: [web]
 public_facing: false
 modules: { payments: false, observability: true, ota_updates: false, video: false }
-stack: { framework: "", ui: "", native_shell: "", language: TypeScript }
+stack: ""          # empty: build-project picks a stack from stacks/ that fits the idea
 repo:
   host: github
   owner: zaknixon

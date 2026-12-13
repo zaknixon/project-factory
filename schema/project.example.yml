@@ -7,7 +7,7 @@ goal: Club members can see open stands and book one from their phone.
 platform: native
 targets: [ios, android]
 public_facing: true
-stack: { framework: Angular 20, ui: Ionic 8, shell: Capacitor 8, language: TypeScript }
+stack: ionic-angular        # id of a file in stacks/
 repo: { host: github, owner: OutdoorIntelligence, name: stand-planner, visibility: private, scaffold_from: OutdoorIntelligence/Ember }
 data: { database: supabase, mode: remote, envs: [staging, production], use: {} }
 mobile: { bundle_id: com.emberhq.standplanner, apple_team: 7C89MV6K4H, play_account: "" }

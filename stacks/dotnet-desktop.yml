@@ -1,0 +1,21 @@
+id: dotnet-desktop
+label: C# / .NET desktop (WPF)
+platforms: [desktop]
+toolchain: { dotnet: "9.0" }
+runner: windows-latest
+scaffold:
+  - dotnet new sln -n {Name}
+  - dotnet new wpf -n {Name} -o src/{Name}
+  - dotnet new xunit -n {Name}.Tests -o tests/{Name}.Tests
+  - dotnet sln add src/{Name} tests/{Name}.Tests
+  - dotnet add tests/{Name}.Tests reference src/{Name}
+install: dotnet restore
+build: dotnet build --no-restore -c Release
+test: dotnet test --no-build -c Release
+lint: dotnet format --verify-no-changes
+gitignore: [VisualStudio]
+hooks: lefthook
+env: { strategy: appsettings, files: "src/{Name}/appsettings.{Env}.json", var: DOTNET_ENVIRONMENT }
+db_client: supabase-csharp
+release: msix
+copyright_comment: "// "

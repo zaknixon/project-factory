@@ -1,4 +1,4 @@
-# Setup profile: Ember
+# Setup profile: Ember. Only what differs from defaults.yml and the stack file.
 # Read from OutdoorIntelligence/Ember on 2026-12-13. A new project that reuses "ember"
 # gets every value below unless the project file overrides it. Secrets never go here.
 profile: ember
@@ -13,13 +13,8 @@ modules:
   ota_updates: true       # off: no Capgo
   video: false            # on: HyperFrames project
 
-stack:
-  framework: angular@20
-  ui: ionic@8
-  native_shell: capacitor@8
-  ios_package_manager: cocoapods
-  node_version_file: .nvmrc
-  language: typescript
+stack: ionic-angular          # stacks/ionic-angular.yml
+scaffold_from: OutdoorIntelligence/Ember   # optional: copy this repo's shell instead of the stack's scaffold
 
 repo:
   host: github

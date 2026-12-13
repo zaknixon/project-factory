@@ -1,47 +1,49 @@
 ---
 name: fastlane-setup
-description: Use when a project-factory build is a mobile app (platform native) and needs fastlane hooked up to build, sign and deploy — iOS to TestFlight, Android to the Play internal track — locally and from CI.
+description: Use when a project-factory build's stack has release fastlane (iOS/Android apps) — wires fastlane to build, sign and deploy to TestFlight and Play internal, driven by the stack's fastlane block.
 ---
 
 # fastlane setup
 
-For `config.platform: native` only. iOS lanes when `ios` is in `config.targets`, Android lanes when
-`android` is.
+Run only when `stack.release` is `fastlane`. iOS lanes when `ios` is in `config.targets`, Android
+lanes when `android` is. Desktop, web and CLI stacks never get here.
 
-## What it builds
-- `Gemfile` (fastlane), `fastlane/Appfile`, `fastlane/Fastfile`, and `fastlane/.env.staging` and
-  `.env.production` with `APP_ENV`, `APP_BUNDLE_ID` and `APP_NAME`. Templates are in `templates/`.
-  Replace `__SLUG__`, `__NAME__`, `__BUNDLE_ID__` and `__APPLE_TEAM__`.
-- Lanes, run as `bundle exec fastlane <ios|android> <lane> --env staging|production`:
-  - `ios build` / `ios beta`: match signing (readonly) → web build → `cap sync` → gym → TestFlight
-    upload (internal testers only)
-  - `android build` / `android beta`: web build → `cap sync` → gradle bundle → Play internal track
-    (draft)
-  - `ios metadata` / `android metadata`: push store text and screenshots. Never submits for review.
-- `bin/release` runs both platforms for an environment.
-- `.github/workflows/mobile-release.yml`: manual dispatch (environment + platforms) on a macOS runner.
-  It's off by default for private repos, because macOS minutes cost about 10x Linux. Local releases
-  from Zak's Mac are the default.
+## Inputs from the stack's `fastlane` block
+| Key | Becomes | Example (ionic-angular) |
+|---|---|---|
+| `prebuild` | `APP_PREBUILD` — run before the native build, `{platform}` = ios/android | `npm run build && npx cap sync {platform}` |
+| `ios_workspace` or `ios_project` | `APP_IOS_WORKSPACE` / `APP_IOS_PROJECT` | `ios/App/App.xcworkspace` |
+| `ios_scheme` | `APP_IOS_SCHEME` | `App` |
+| `android_dir` | `APP_ANDROID_DIR` | `android` |
 
-## Signing and secrets (shared across apps)
-Keys live outside every repo, in `~/.app-release/` on Zak's Mac:
-- `asc_api_key.json` — App Store Connect API key (`key_id`, `issuer_id`, `key_filepath`). The same
-  key Ember and app-provision use.
-- `play-service-account.json` — Google Play service account with release rights.
-- `match` stores certificates in the git repo from accounts (`apple.match_git_url`) and needs
-  `MATCH_PASSWORD` in the environment.
-- Android upload keystore: `~/.app-release/__SLUG__/upload.keystore` plus
-  `android-signing.properties`. Create it once with `keytool` (the command goes in SETUP.md).
-For the CI workflow, the same values become repo secrets: `ASC_KEY_ID`, `ASC_ISSUER_ID`,
+These go in `fastlane/.env.default`. The Fastfile itself never changes between stacks.
+
+## Files (templates in `templates/`)
+- `Gemfile`, `fastlane/Appfile`, `fastlane/Fastfile`, `fastlane/.env.default` (stack values above),
+  `fastlane/.env.<env>` per environment (`APP_ENV`, `APP_BUNDLE_ID`, `APP_NAME` from env-setup's
+  app IDs). Replace `__SLUG__`, `__NAME__`, `__BUNDLE_ID__`, `__APPLE_TEAM__` and the `__APP_*__`
+  values.
+- `bin/release <env> [ios|android]` runs the beta lanes.
+- `.github/workflows/mobile-release.yml`: manual dispatch on macOS. Off for private repos by default
+  (macOS minutes cost about 10x). Local releases from Zak's Mac are the default.
+
+## Lanes (`bundle exec fastlane <ios|android> <lane> --env <env>`)
+- `build` / `beta`: signing (match readonly / upload keystore) → `APP_PREBUILD` → gym or gradle →
+  TestFlight internal / Play internal (draft).
+- `metadata`: store text and screenshots. Never submits for review or promotes a track.
+
+## Signing and secrets
+Keys live outside the repo in `~/.app-release/` on Zak's Mac: `asc_api_key.json`,
+`play-service-account.json`, `<slug>/upload.keystore` + `android-signing.properties`; match needs
+`MATCH_PASSWORD` and `apple.match_git_url` from accounts. CI secrets: `ASC_KEY_ID`, `ASC_ISSUER_ID`,
 `ASC_KEY_P8`, `MATCH_PASSWORD`, `MATCH_GIT_BASIC_AUTHORIZATION`, `PLAY_JSON_KEY`,
-`ANDROID_KEYSTORE_B64` and `ANDROID_KEYSTORE_PROPERTIES`.
+`ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PROPERTIES`.
 
-## Order with the other steps
-1. app-store-provision (Zak's Mac) creates the bundle IDs, the App Store record and the match certs.
-2. Play Console: the app must exist and have one manual upload before the API can upload. Report this
-   as a Zak step.
-3. Then `bin/release staging` ships the first TestFlight and Play internal builds.
+## Order
+1. App store provisioning (Zak's Mac) creates bundle IDs, the App Store record and match certs.
+2. Play Console: the app needs one manual upload before the API can upload (a Zak step).
+3. `bin/release staging` ships the first TestFlight and Play internal builds.
 
 ## Done when
-The files are committed, SETUP.md lists every secret and the first-run commands, and (on Zak's Mac)
-`bin/release staging` puts a build in TestFlight and in Play internal testing.
+Files committed, SETUP.md lists every secret and first-run command, and `bin/release staging` puts
+a build in TestFlight and Play internal testing.

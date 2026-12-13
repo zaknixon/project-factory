@@ -22,16 +22,15 @@ jobs:
       PLAY_JSON_KEY: ${{ secrets.PLAY_JSON_KEY }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version-file: .nvmrc, cache: npm }
+      # __TOOLCHAIN_STEP__ : the stack's toolchain setup action (ci-setup table), e.g. actions/setup-node@v4
       - uses: ruby/setup-ruby@v1
         with: { bundler-cache: true }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "21" }
-      - run: npm ci
+      - run: __INSTALL__
       - name: Android keystore
         if: inputs.platforms != 'ios'
         run: |
-          echo "${{ secrets.ANDROID_KEYSTORE_B64 }}" | base64 --decode > android/app/upload.keystore
-          echo "${{ secrets.ANDROID_KEYSTORE_PROPERTIES }}" > android/keystore.properties
+          echo "${{ secrets.ANDROID_KEYSTORE_B64 }}" | base64 --decode > __APP_ANDROID_DIR__/app/upload.keystore
+          echo "${{ secrets.ANDROID_KEYSTORE_PROPERTIES }}" > __APP_ANDROID_DIR__/keystore.properties
       - run: bin/release ${{ inputs.environment }} ${{ inputs.platforms }}

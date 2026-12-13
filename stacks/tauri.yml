@@ -1,0 +1,17 @@
+id: tauri
+label: Tauri + React
+platforms: [desktop]
+toolchain: { node: "22", rust: stable }
+runner: ubuntu-latest
+scaffold:
+  - npm create -y tauri-app@latest . -- --template react-ts --manager npm --yes
+install: npm ci
+build: npm run build
+test: cargo test --manifest-path src-tauri/Cargo.toml
+lint: npm run lint --if-present
+gitignore: [Node, Rust]
+hooks: husky
+env: { strategy: dotenv, files: ".env.{env}", var: APP_ENV }
+db_client: supabase-js
+release: none
+copyright_comment: "// "

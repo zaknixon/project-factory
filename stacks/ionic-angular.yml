@@ -1,0 +1,23 @@
+id: ionic-angular
+label: Angular + Ionic + Capacitor
+platforms: [native, web]
+toolchain: { node: "22" }
+runner: ubuntu-latest
+scaffold:
+  - npx -y @ionic/cli start {slug} blank --type=angular --capacitor --no-git --no-interactive
+  - shopt -s dotglob && mv {slug}/* . && rmdir {slug}
+install: npm ci
+build: npm run build
+test: npx ng test --watch=false --browsers=ChromeHeadless
+lint: npm run lint
+gitignore: [Node]
+hooks: husky
+env: { strategy: ts-module, files: "src/environments/environment.{env}.ts", var: APP_ENV }
+db_client: supabase-js
+release: fastlane
+copyright_comment: "// "
+fastlane:
+  prebuild: "npm run build && npx cap sync {platform}"
+  ios_workspace: ios/App/App.xcworkspace
+  ios_scheme: App
+  android_dir: android

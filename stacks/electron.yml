@@ -1,0 +1,17 @@
+id: electron
+label: Electron + React
+platforms: [desktop]
+toolchain: { node: "22" }
+runner: ubuntu-latest
+scaffold:
+  - npm create -y electron-vite@latest . -- --template react-ts
+install: npm ci
+build: npm run build
+test: npx vitest run --passWithNoTests
+lint: npm run lint --if-present
+gitignore: [Node]
+hooks: husky
+env: { strategy: dotenv, files: ".env.{env}", var: APP_ENV }
+db_client: supabase-js
+release: none
+copyright_comment: "// "

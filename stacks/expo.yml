@@ -1,0 +1,22 @@
+id: expo
+label: React Native + Expo
+platforms: [native]
+toolchain: { node: "22" }
+runner: ubuntu-latest
+scaffold:
+  - npx -y create-expo-app@latest . --template default --yes
+install: npm ci
+build: npx expo export --platform all
+test: npx jest --passWithNoTests
+lint: npx expo lint
+gitignore: [Node]
+hooks: husky
+env: { strategy: dotenv, files: ".env.{env}", var: APP_ENV }
+db_client: supabase-js
+release: fastlane
+copyright_comment: "// "
+fastlane:
+  prebuild: "npx expo prebuild --platform {platform} --no-install"
+  ios_workspace: "ios/{Name}.xcworkspace"
+  ios_scheme: "{Name}"
+  android_dir: android

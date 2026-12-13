@@ -1,0 +1,18 @@
+# Zak's defaults for EVERY project, whatever the stack or profile. Merge order:
+#   defaults.yml  →  stacks/<stack>.yml  →  profiles/<profile>.yml  →  project.yml
+copyright: "Copyright (c) 2026 Zak. All rights reserved."
+repo:
+  host: github
+  visibility: private
+  default_branch: main
+  merge: { squash: true, merge_commit: false, rebase: false, delete_branch_on_merge: true, auto_merge: false }
+  labels: [{ name: no-ticket, color: BFBFBF, description: "PR has no Linear ticket on purpose" }]
+  commit_style: conventional
+ci:
+  workflows: [gates, ticket-check, linear-on-merge]
+  gates_on: [default_branch, "release/**"]
+environments: [staging, production]
+data: { database: supabase, mode: remote, auth: email }
+modules: { payments: false, observability: true, ota: false, video: false }
+observability: { errors: sentry, analytics: posthog }
+pipeline: { linear: true, weekly_planner: { day: monday, time: "07:41", tz: America/Chicago } }

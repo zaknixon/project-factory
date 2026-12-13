@@ -1,31 +1,43 @@
 # project-factory
 
-Builds a new project, connected from day one, from one file: `project.yml`.
+Builds a new project, connected from day one, from one file: `project.yml`. The skills are generic:
+they do the actions (make a repo, wire CI, set up environments, a database, store releases) and read
+everything stack-specific from data.
 
-- `profiles/` — reusable setups ("Reuse Ember"). A project inherits every value in its profile.
-- `accounts.example.yml` — the accounts Zak already has. Copy to `accounts.yml`. IDs only, never keys.
-- `schema/project.example.yml` — what the setup app writes for each new project.
-- `skills/` — Claude Code skills. `build-project` runs the others in order.
+## Layers (later wins)
 
-The setup app (claude.ai artifact "Project setup") writes `project.yml` and starts a Claude Code
-run with this repo attached. That run follows `skills/build-project/SKILL.md`.
+1. `defaults.yml` — one default for every setting (repo labels, merge rules, CI gates, environments).
+2. `stacks/<stack>.yml` — how one kind of project works: scaffold, toolchain, install/build/test/lint
+   commands, CI runner, env file format, database client, release method. See `stacks/README.md`.
+3. `profiles/<profile>.yml` — a past setup to reuse ("Reuse Ember"): a stack plus accounts, modules
+   and optionally `scaffold_from` a real repo.
+4. `project.yml` — what the setup app writes for this project.
+
+Example: a C# desktop app with `stack: dotnet-desktop` gets a repo, Gates CI on `windows-latest` with
+`dotnet build/test/format`, `appsettings.<Env>.json` environments, Supabase through `supabase-csharp`
+if a database is defined, and no fastlane (its release is `msix`).
+
+Stacks today: ionic-angular, expo, swiftui, nextjs, vite-react, astro, tauri, electron,
+dotnet-desktop, dotnet-avalonia. A build on an unknown stack writes a new stack file on a branch.
 
 ## Skills
 
-| Skill | Builds | Runs |
-|---|---|---|
-| build-project | Reads project.yml, runs the skills below in order, reports | Cloud |
-| repo-bootstrap | Repo (GitHub or GitLab), merge settings, labels, husky + commitlint, CLAUDE.md, project.yml | Cloud |
-| ci-setup | PR gates, ticket check, Linear on merge | Cloud |
-| env-setup | staging / production config, app ID per environment | Cloud |
-| supabase-setup | Supabase projects per environment, keys into env, first migration | Cloud (Supabase connector) |
-| fastlane-setup | Fastfile, Appfile, match signing, TestFlight + Play internal lanes, release workflow | Cloud writes it; first run on Zak's Mac |
-| app-store-provision | Bundle ID, capabilities, App Store Connect record, signing | Zak's Mac (zaknixon/app-provision) |
+| Skill | Does | Reads | Runs when |
+|---|---|---|---|
+| build-project | Merges the layers, runs the others in order, reports | everything | always |
+| repo-bootstrap | Repo on GitHub, GitLab or Bitbucket, scaffold, merge rules, labels, hooks, CLAUDE.md | `repo`, `stack.scaffold`, `stack.hooks` | always |
+| ci-setup | Gates (install, lint, build, test), ticket check, Linear on merge | `stack.toolchain`, `stack.runner`, commands | always |
+| env-setup | One config per environment, picked by one variable | `stack.env`, `environments` | always |
+| supabase-setup | Supabase project per environment, client wired, first migration | `data`, `stack.db_client` | a database is defined |
+| fastlane-setup | TestFlight + Play internal lanes, signing, release workflow | `stack.fastlane`, `mobile` | `stack.release: fastlane` |
+| app-store-provision | Bundle IDs, App Store record, signing | `mobile` | iOS target (Zak's Mac, zaknixon/app-provision) |
 
 Still to write: observability-setup (Sentry + PostHog), payments-setup (RevenueCat / Stripe),
-ota-setup (Capgo), play-provision, web-deploy (Vercel), save-template.
+ota-setup (Capgo), play-provision, web-deploy (Vercel), msix-release, save-template.
 
-## Using the skills in Claude Code
+## Other files
+- `accounts.example.yml` — accounts Zak already has. Copy to `accounts.yml`. IDs only, never keys.
+- `schema/project.example.yml` — the shape of `project.yml`.
 
-Attach this repo to the session (or clone it next to the new project) and copy or symlink
-`skills/*` into `.claude/skills/`. Then: "Build the project in project.yml".
+The setup app (claude.ai artifact "Project setup") writes `project.yml` and starts a Claude Code run
+that clones this repo and follows `skills/build-project/SKILL.md`.

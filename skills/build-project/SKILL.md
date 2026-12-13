@@ -1,48 +1,52 @@
 ---
 name: build-project
-description: Use when asked to build, set up or bootstrap a new project from a project.yml (written by the Project setup app), or when a Claude Code run starts with "Build the new project". Runs the project-factory skills in order and reports what was built.
+description: Use when asked to build, set up or bootstrap a new project from a project.yml (written by the Project setup app), or when a Claude Code run starts with "Build the new project". Merges defaults, stack, profile and project into one config and runs the generic setup skills with it.
 ---
 
 # Build a project from project.yml
 
-## Inputs
-1. `project.yml` — given in the prompt or in the repo root. If it's only in the prompt, save it as
-   `project.yml` in the new repo once that repo exists.
-2. `profiles/<profile>.yml` from this repo. Every key the project doesn't set comes from here.
-3. Zak's accounts — listed in the prompt, or `accounts.yml`. Use those accounts. Never create a new
-   account on a service Zak already has.
+The skills are generic: they do actions. Everything about the project — language, framework,
+commands, file names — comes from data.
 
-Merge them in that order (profile, then project). Call the result **config**. When a value is still
-missing, use the profile's default and record it under "Assumed" in the report. Don't stop to ask.
+## 1. Build the config
+Merge these, later files winning, key by key:
+1. `defaults.yml` — Zak's defaults for every project
+2. `stacks/<stack>.yml` — commands and conventions for the stack (`project.yml: stack`, or the profile's)
+3. `profiles/<profile>.yml` — a reusable setup such as Ember (optional)
+4. `project.yml` — this project's answers
+Zak's accounts come from the prompt or `accounts.yml`. Use them, and never create a new account on a
+service Zak already has.
 
-## Order
-Run each step whose `steps[].run` is `cloud`. Skip steps marked `skip (...)`. For `mac` steps, put the
-exact commands for Zak in the report. For `app` steps, do nothing: the setup page already made them.
+If `stack` is empty, pick the file in `stacks/` that best fits the idea, platform and targets, and
+note why in the report. If no stack fits (say, a Go CLI), write a new `stacks/<id>.yml` in this repo
+following `stacks/README.md`, and commit it on a branch for Zak to review.
 
-| Order | step id | Skill |
-|---|---|---|
-| 1 | repo | repo-bootstrap |
-| 2 | ci | ci-setup |
-| 3 | envs | env-setup |
-| 4 | data | supabase-setup |
-| 5 | fastlane | fastlane-setup (native projects only) |
-| 6 | observability, payments, ota, deploy, video | No skill yet: do by hand from the profile, then note what a skill needs |
-| 7 | appstore, play | Zak's Mac: report the commands |
+Expand placeholders in every string: `{slug}`, `{Name}` (PascalCase), `{name}`, `{env}`, `{Env}`,
+`{platform}`.
 
-A failed step blocks only the steps that need it. Note the failure and carry on with the rest.
+## 2. Run the steps
+| Order | Step | Skill | Runs when |
+|---|---|---|---|
+| 1 | repo | repo-bootstrap | always |
+| 2 | ci | ci-setup | always |
+| 3 | envs | env-setup | always |
+| 4 | data | supabase-setup | `data.database: supabase` |
+| 5 | release | fastlane-setup | `release: fastlane` and an ios or android target |
+| 5 | release | none yet: msix, dmg, vercel, docker | do by hand, then note the skill to write |
+| 6 | observability, payments, ota, video | none yet | the module is on |
+| 7 | appstore, play | Zak's Mac | native with ios / android targets |
 
-## Stop and ask Zak before
-- creating anything that bills (new Supabase project, paid plan, domain)
-- pushing to the default branch of a repo that already existed
-- anything in production data or a live store listing
+Follow `project.yml: steps` when it's given: `skip (...)` means skip, `app` means the setup page
+already did it, and `mac` means list the commands for Zak. A failed step blocks only the steps that
+depend on it.
 
-## Finish
-1. Open a PR in the new repo titled `chore: initial setup from project-factory`, unless the repo was
-   created empty by this run. In that case push straight to the default branch.
-2. Write `SETUP.md` in the new repo: what was built, links, environment variables and secrets that
-   still need values, and the Mac commands.
-3. Reply with the report:
-   - **Built**: one line each, with links
-   - **Waiting on Zak**: what's needed and the exact step
-   - **Assumed**: defaults you picked
-   - **Skills to write**: anything done by hand that should become a skill
+## 3. Ask Zak before
+Anything that bills (new Supabase project, paid plan, domain), pushing to the default branch of a
+repo that already existed, or touching production data or a live store listing.
+
+## 4. Finish
+- Commit straight to the default branch if this run created the repo. Otherwise open a PR
+  `chore: initial setup from project-factory`.
+- Write `SETUP.md` in the new repo: what was built, links, secrets still needed and where they go,
+  and the Mac commands.
+- Report back: **Built** (with links), **Waiting on Zak**, **Assumed**, **Skills to write**.

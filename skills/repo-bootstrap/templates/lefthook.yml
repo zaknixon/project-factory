@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Zak. All rights reserved.
+commit-msg:
+  commands:
+    conventional:
+      run: >-
+        grep -qE '^(feat|fix|chore|docs|refactor|test|perf|build|ci|style|revert)(\(.+\))?!?: .+' {1}
+        || (echo "Use a conventional commit message, e.g. feat: add login" && exit 1)
+pre-push:
+  commands:
+    lint:
+      run: __LINT__
+    test:
+      run: __TEST__

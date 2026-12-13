@@ -1,0 +1,22 @@
+id: swiftui
+label: SwiftUI (iOS)
+platforms: [native]
+toolchain: { xcode: "26" }
+runner: macos-15
+scaffold:
+  - brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+  - write project.yml for XcodeGen with an iOS app target {Name} and a test target, then run xcodegen generate
+install: "true"
+build: xcodebuild -scheme {Name} -destination 'generic/platform=iOS Simulator' build
+test: xcodebuild -scheme {Name} -destination 'platform=iOS Simulator,name=iPhone 17' test
+lint: swiftlint || true
+gitignore: [Swift, Global/Xcode]
+hooks: lefthook
+env: { strategy: xcconfig, files: "Config/{Env}.xcconfig", var: APP_ENV }
+db_client: supabase-swift
+release: fastlane
+copyright_comment: "// "
+fastlane:
+  prebuild: "xcodegen generate"
+  ios_project: "{Name}.xcodeproj"
+  ios_scheme: "{Name}"

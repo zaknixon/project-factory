@@ -1,0 +1,18 @@
+id: nextjs
+label: Next.js + Tailwind + shadcn/ui
+platforms: [web]
+toolchain: { node: "22" }
+runner: ubuntu-latest
+scaffold:
+  - npx -y create-next-app@latest . --ts --tailwind --eslint --app --src-dir --import-alias "@/*" --use-npm --yes
+  - npx -y shadcn@latest init -d -y
+install: npm ci
+build: npm run build
+test: npm test --if-present
+lint: npm run lint
+gitignore: [Node]
+hooks: husky
+env: { strategy: dotenv, files: ".env.{env}", var: APP_ENV }
+db_client: supabase-js
+release: vercel
+copyright_comment: "// "

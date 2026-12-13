@@ -1,30 +1,43 @@
 ---
 name: ci-setup
-description: Use when a project-factory build needs CI — PR gates, the Linear ticket check and the Linear-on-merge sync — on GitHub Actions or GitLab CI, from config.ci.
+description: Use when a project-factory build needs CI for any stack — a gates job built from the stack's install/build/test/lint commands and toolchain, the Linear ticket check and the Linear-on-merge sync — on GitHub Actions, GitLab CI or Bitbucket Pipelines.
 ---
 
 # CI setup
 
-Ticket prefix: `config.ticket_prefix`, otherwise the Linear team key of the project's Linear team,
-otherwise the slug's first three letters in capitals.
+Uses: `repo.host`, `stack.toolchain`, `stack.runner`, `stack.install|build|test|lint`,
+`ci.workflows`, `ci.gates_on`, `ticket_prefix`.
+
+Ticket prefix: `ticket_prefix`, otherwise the Linear team key, otherwise the first three letters of
+the slug in capitals.
 
 ## GitHub Actions
-1. Copy `templates/workflows/*.yml` to `.github/workflows/`. Replace `__TICKET_PREFIX__` (capitals)
-   and `__ticket_prefix__` (lower case).
-2. Write `pr-gates.yml` for the stack: one job, one `npm ci`, then the repo's `ci:gates` script and
-   unit tests, on push and pull_request to the default branch and `release/**`. Add `ci:local` to
-   package.json so the pre-push hook runs the same gates.
-3. Secrets: `linear-on-merge` needs `LINEAR_API_KEY`. Set it with
-   `gh secret set LINEAR_API_KEY -R <owner>/<name>` when the key is in the environment. Otherwise
-   list it under "Waiting on Zak".
+1. `gates`: fill in `templates/github/gates.yml`. Replace `__RUNNER__`, `__INSTALL__`, `__BUILD__`,
+   `__TEST__` and `__LINT__`, and put one setup step per `stack.toolchain` entry in `__TOOLCHAIN__`:
+   | toolchain | step |
+   |---|---|
+   | node | `actions/setup-node@v4` with `node-version`, `cache: npm` |
+   | dotnet | `actions/setup-dotnet@v4` with `dotnet-version` |
+   | xcode | `maxim-lobanov/setup-xcode@v1` with `xcode-version` |
+   | rust | `dtolnay/rust-toolchain@stable` |
+   | python | `actions/setup-python@v5` with `python-version`, `cache: pip` |
+   | java | `actions/setup-java@v4` with `distribution: temurin` |
+   Unknown toolchain: look up the official setup action.
+2. `ticket-check` and `linear-on-merge`: copy `templates/github/` as they are, replacing
+   `__TICKET_PREFIX__` and `__ticket_prefix__`.
+3. `linear-on-merge` needs the `LINEAR_API_KEY` secret. Set it with `gh secret set` if the key is in
+   the environment. Otherwise put it under "Waiting on Zak".
 
 ## GitLab CI
-Write `.gitlab-ci.yml` with the same three jobs:
-- `gates` on merge requests and the default branch
-- `ticket-check` that fails without `<PREFIX>-<n>` in the MR title, description or branch, or the
-  `no-ticket` label
-- `linear-on-merge` on the default branch that finds ticket IDs in the merged MR and moves them to
-  Done through Linear's GraphQL API using the `LINEAR_API_KEY` CI variable
+`.gitlab-ci.yml` with the same three jobs. Image per toolchain (`node:22`,
+`mcr.microsoft.com/dotnet/sdk:9.0`, `rust:latest`, `python:3.12`). A macOS or Windows runner needs
+GitLab SaaS runners for that OS, so note it if the plan lacks them. `ticket-check` reads
+`$CI_MERGE_REQUEST_TITLE`, `$CI_MERGE_REQUEST_DESCRIPTION` and `$CI_COMMIT_REF_NAME`.
+`linear-on-merge` runs on the default branch and calls Linear's GraphQL API with the
+`LINEAR_API_KEY` variable.
+
+## Bitbucket Pipelines
+`bitbucket-pipelines.yml` with `pull-requests` and `branches` sections running the same gates.
 
 ## Done when
-The workflows are committed, a test PR or MR shows the checks running, and missing secrets are listed.
+The CI files are committed, the first push shows gates passing, and missing secrets are listed.

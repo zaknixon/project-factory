@@ -1,0 +1,21 @@
+id: dotnet-avalonia
+label: C# / .NET desktop, cross-platform (Avalonia)
+platforms: [desktop]
+toolchain: { dotnet: "9.0" }
+runner: ubuntu-latest
+scaffold:
+  - dotnet new install Avalonia.Templates
+  - dotnet new sln -n {Name}
+  - dotnet new avalonia.mvvm -n {Name} -o src/{Name}
+  - dotnet new xunit -n {Name}.Tests -o tests/{Name}.Tests
+  - dotnet sln add src/{Name} tests/{Name}.Tests
+install: dotnet restore
+build: dotnet build --no-restore -c Release
+test: dotnet test --no-build -c Release
+lint: dotnet format --verify-no-changes
+gitignore: [VisualStudio]
+hooks: lefthook
+env: { strategy: appsettings, files: "src/{Name}/appsettings.{Env}.json", var: DOTNET_ENVIRONMENT }
+db_client: supabase-csharp
+release: none
+copyright_comment: "// "

@@ -45,9 +45,21 @@ def asc_api_key
   end
 end
 
-def web_build_and_sync(platform)
-  repo_sh("APP_ENV=#{app_env} npm run build")
-  repo_sh("npx cap sync #{platform}")
+# Stack-specific values come from fastlane/.env.default (written from the stack file).
+def prebuild(platform)
+  cmd = ENV.fetch("APP_PREBUILD", "").gsub("{platform}", platform)
+  repo_sh("APP_ENV=#{app_env} #{cmd}") unless cmd.strip.empty?
+end
+
+def ios_workspace = ENV["APP_IOS_WORKSPACE"].to_s.empty? ? nil : ENV["APP_IOS_WORKSPACE"]
+def ios_project = ENV["APP_IOS_PROJECT"].to_s.empty? ? nil : ENV["APP_IOS_PROJECT"]
+def ios_scheme = ENV.fetch("APP_IOS_SCHEME") { UI.user_error!("APP_IOS_SCHEME unset (fastlane/.env.default)") }
+def android_dir = ENV.fetch("APP_ANDROID_DIR", "android")
+
+def xcodeproj_path
+  return ios_project if ios_project
+  ws = ios_workspace or UI.user_error!("Set APP_IOS_WORKSPACE or APP_IOS_PROJECT")
+  ws.sub(/\.xcworkspace\z/, ".xcodeproj")
 end
 
 platform :ios do
@@ -56,14 +68,15 @@ platform :ios do
     setup_ci if CI_RUN
     api_key = asc_api_key
     match(type: "appstore", app_identifier: bundle_id, readonly: true, api_key: api_key)
-    web_build_and_sync("ios")
+    prebuild("ios")
     increment_build_number(
-      xcodeproj: "ios/App/App.xcodeproj",
+      xcodeproj: xcodeproj_path,
       build_number: latest_testflight_build_number(api_key: api_key, app_identifier: bundle_id, initial_build_number: 0) + 1
     )
     gym(
-      workspace: "ios/App/App.xcworkspace",
-      scheme: "App",
+      workspace: ios_workspace,
+      project: ios_workspace ? nil : ios_project,
+      scheme: ios_scheme,
       configuration: "Release",
       export_method: "app-store",
       export_options: { provisioningProfiles: { bundle_id => "match AppStore #{bundle_id}" } },
@@ -93,8 +106,8 @@ platform :android do
   lane :build do
     props = CI_RUN ? nil : secret("__SLUG__/android-signing.properties")
     ENV["ANDROID_SIGNING_PROPERTIES"] = props if props
-    web_build_and_sync("android")
-    gradle(task: "bundle", build_type: "Release", project_dir: "android")
+    prebuild("android")
+    gradle(task: "bundle", build_type: "Release", project_dir: android_dir)
   end
 
   desc "Build and upload to the Play internal track (draft)"
