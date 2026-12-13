@@ -2,6 +2,11 @@
 name: Stand Planner
 slug: stand-planner
 profile: ember
+icon:  # optional; set by the setup app when Zak uploads one
+  asset: ""      # asset id in the setup-app artifact
+  artifact: 35b1d4e1-de8d-4215-b093-2a9ab56b2f2f
+  type: image/png
+  size: 1024x1024
 goal: Club members can see open stands and book one from their phone.
 platform: native
 targets: [ios, android]

@@ -28,6 +28,7 @@ Expand placeholders in every string: `{slug}`, `{Name}` (PascalCase), `{name}`, 
 | Order | Step | Skill | Runs when |
 |---|---|---|---|
 | 1 | repo | repo-bootstrap | always |
+| 1b | icon | (below) | always |
 | 2 | ci | ci-setup | always |
 | 3 | envs | env-setup | always |
 | 4 | data | supabase-setup | `data.database: supabase` |
@@ -39,6 +40,14 @@ Expand placeholders in every string: `{slug}`, `{Name}` (PascalCase), `{name}`, 
 Follow `project.yml: steps` when it's given: `skip (...)` means skip, `app` means the setup page
 already did it, and `mac` means list the commands for Zak. A failed step blocks only the steps that
 depend on it.
+
+### Icon
+If `icon.asset` is set, fetch it with the claude-artifacts connector's `read_asset` (slug
+`icon.artifact`, id `icon.asset`), commit the source as `assets/icon.<ext>`, and generate the sizes
+the stack needs: Capacitor `npx @capacitor/assets generate`, Expo `app.json` icon, Xcode
+AppIcon set, .NET `.ico` (16–256), web favicons + `apple-touch-icon`. If it can't be fetched, or no
+icon is set, keep the scaffold's icon (or a plain placeholder with the project's initial) and list
+it in the report.
 
 ## 3. Ask Zak before
 Anything that bills (new Supabase project, paid plan, domain), pushing to the default branch of a
