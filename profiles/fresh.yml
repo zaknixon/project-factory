@@ -19,3 +19,5 @@ data: { database: supabase, mode: remote, environments: [staging, production], a
 environments: { names: [staging, production], env_var: APP_ENV }
 observability: { errors: sentry, analytics: posthog }
 deploy: { web: vercel }
+
+parts: []

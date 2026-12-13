@@ -25,7 +25,7 @@ dotnet-desktop, dotnet-avalonia. A build on an unknown stack writes a new stack 
 | Skill | Does | Reads | Runs when |
 |---|---|---|---|
 | build-project | Merges the layers, runs the others in order, reports | everything | always |
-| repo-bootstrap | Repo on GitHub, GitLab or Bitbucket, scaffold, merge rules, labels, hooks, CLAUDE.md | `repo`, `stack.scaffold`, `stack.hooks` | always |
+| repo-bootstrap | Repo on GitHub, GitLab or Bitbucket (one repo with a folder per part, or a repo per part), scaffold, merge rules, labels, hooks, CLAUDE.md | `repo`, `stack.scaffold`, `stack.hooks` | always |
 | ci-setup | Gates (install, lint, build, test), ticket check, Linear on merge | `stack.toolchain`, `stack.runner`, commands | always |
 | env-setup | One config per environment, picked by one variable | `stack.env`, `environments` | always |
 | supabase-setup | Supabase project per environment, client wired, first migration | `data`, `stack.db_client` | a database is defined |

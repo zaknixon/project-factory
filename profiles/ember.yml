@@ -75,3 +75,5 @@ design:
 pipeline:
   linear: { project_per_app: true, tickets_by_release: true }
   weekly_planner: { day: monday, time: "07:41", tz: America/Chicago }
+
+parts: [marketing]        # Ember ships the app plus a marketing site

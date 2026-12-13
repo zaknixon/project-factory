@@ -24,6 +24,20 @@ following `stacks/README.md`, and commit it on a branch for Zak to review.
 Expand placeholders in every string: `{slug}`, `{Name}` (PascalCase), `{name}`, `{env}`, `{Env}`,
 `{platform}`.
 
+## 1a. Parts
+`parts:` lists everything the project ships. The first is the main app; others are a marketing
+site, docs, blog, admin or a second web app. Each part has its own `stack`, `folder`, `repo`, `host`,
+`address` and `database` flag; repo host, database, accounts, Linear and Figma are shared.
+- `repo.layout: monorepo` (default when there are parts): one repo, each part in `apps/<folder>`,
+  scaffolded from its own stack inside that folder. Add a root README listing the parts, and npm/pnpm
+  workspaces when every part is a Node stack.
+- `repo.layout: separate`: one repo per part (`parts[].repo`), each bootstrapped on its own.
+- `repo.layout: single`: no extra parts; the app lives at the repo root (`folder: .`).
+Run repo-bootstrap's scaffold, ci-setup's gates and env-setup once per part, with that part's stack
+merged in and commands run from its folder. In a monorepo, CI gets one Gates job per part, filtered
+to changes under its folder. supabase-setup runs once; only parts with `database: true` get the
+client wired. A part with no `address` is internal: deploy it with preview URLs only.
+
 ## 2. Run the steps
 | Order | Step | Skill | Runs when |
 |---|---|---|---|
@@ -34,6 +48,7 @@ Expand placeholders in every string: `{slug}`, `{Name}` (PascalCase), `{name}`, 
 | 4 | data | supabase-setup | `data.database: supabase` |
 | 5 | release | fastlane-setup | `release: fastlane` and an ios or android target |
 | 5 | release | none yet: msix, dmg, vercel, docker | do by hand, then note the skill to write |
+| 5b | deploy | none yet (web-deploy) | each part with a `host`: create the host project rooted at its folder, attach `address` under `domain`, preview per PR; DNS is a Zak step |
 | 6 | observability, payments, ota, video | none yet | the module is on |
 | 7 | appstore, play | Zak's Mac | native with ios / android targets |
 

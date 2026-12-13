@@ -12,13 +12,16 @@ platform: native
 targets: [ios, android]
 public_facing: true
 stack: ionic-angular        # id of a file in stacks/
-repo: { host: github, owner: OutdoorIntelligence, name: stand-planner, visibility: private, scaffold_from: OutdoorIntelligence/Ember }
+repo: { host: github, owner: OutdoorIntelligence, name: stand-planner, visibility: private, scaffold_from: OutdoorIntelligence/Ember, layout: monorepo }
 data: { database: supabase, mode: remote, envs: [staging, production], use: {} }
 mobile: { bundle_id: com.emberhq.standplanner, apple_team: 7C89MV6K4H, play_account: "" }
 modules: { payments: true, observability: true, ota: true, video: false }
 stripe_account: ""
 zak_on_camera: false
-deploy: { web: "", domain: "" }
+domain: standhunt.com     # bought by Zak; parts hang addresses off it
+parts:                    # main app first; the setup app writes these
+  - { id: app, name: Mobile app, stack: ionic-angular, repo: stand-planner, folder: apps/app, host: Vercel, address: app.standhunt.com, public: true, database: true }
+  - { id: site, name: Marketing site, stack: astro, repo: stand-planner, folder: apps/site, host: Vercel, address: standhunt.com, public: true, database: false }
 ticket_prefix: STP          # Linear team key used in branch names and PR titles
 steps:                       # what the app decided; build-project follows it
   - { skill: repo, run: cloud }

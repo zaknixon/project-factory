@@ -16,3 +16,11 @@ data: { database: supabase, mode: remote, auth: email }
 modules: { payments: false, observability: true, ota: false, video: false }
 observability: { errors: sentry, analytics: posthog }
 pipeline: { linear: true, weekly_planner: { day: monday, time: "07:41", tz: America/Chicago } }
+
+parts:                     # defaults per extra part kind
+  marketing: { stack: astro, address: "{domain}", database: false }
+  docs: { stack: astro, address: "docs.{domain}", database: false }
+  blog: { stack: astro, address: "blog.{domain}", database: false }
+  admin: { stack: vite-react, address: "", database: true }
+  web: { stack: nextjs, address: "app.{domain}", database: true }
+repo_layout: monorepo
