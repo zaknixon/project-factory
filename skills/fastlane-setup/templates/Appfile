@@ -1,0 +1,4 @@
+# Copyright (c) 2026 Zak. All rights reserved.
+# app_identifier comes from fastlane/.env.<env> (APP_BUNDLE_ID); pass --env staging|production.
+team_id("__APPLE_TEAM__")
+json_key_file(File.expand_path("~/.app-release/play-service-account.json"))

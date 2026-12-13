@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Zak. All rights reserved.
+# bin/release staging|production [ios|android|all]  — TestFlight + Play internal from this Mac.
+set -euo pipefail
+ENV_NAME="${1:-staging}"; WHICH="${2:-all}"
+cd "$(dirname "$0")/.."
+bundle check >/dev/null || bundle install
+[[ "$WHICH" == "all" || "$WHICH" == "ios" ]] && bundle exec fastlane ios beta --env "$ENV_NAME"
+[[ "$WHICH" == "all" || "$WHICH" == "android" ]] && bundle exec fastlane android beta --env "$ENV_NAME"
+echo "Released $ENV_NAME ($WHICH)."

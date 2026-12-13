@@ -1,0 +1,21 @@
+# Setup profile: Start fresh. Claude researches the stack from the idea unless project.yml names one.
+profile: fresh
+platform: web
+targets: [web]
+public_facing: false
+modules: { payments: false, observability: true, ota_updates: false, video: false }
+stack: { framework: "", ui: "", native_shell: "", language: TypeScript }
+repo:
+  host: github
+  owner: zaknixon
+  visibility: private
+  default_branch: main
+  merge: { squash: true, merge_commit: false, rebase: false, delete_branch_on_merge: true, auto_merge: false }
+  labels: [{ name: no-ticket, color: BFBFBF }]
+  commit_style: conventional
+  hooks: [husky:commit-msg, husky:pre-push]
+ci: { provider: auto, workflows: [pr-gates, pr-ticket-check, linear-on-merge] }
+data: { database: supabase, mode: remote, environments: [staging, production], access: direct, auth: supabase-auth }
+environments: { names: [staging, production], env_var: APP_ENV }
+observability: { errors: sentry, analytics: posthog }
+deploy: { web: vercel }

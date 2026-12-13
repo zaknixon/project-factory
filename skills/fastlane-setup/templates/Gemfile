@@ -1,0 +1,3 @@
+# Copyright (c) 2026 Zak. All rights reserved.
+source "https://rubygems.org"
+gem "fastlane", "~> 2.236"

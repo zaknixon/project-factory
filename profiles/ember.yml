@@ -1,0 +1,82 @@
+# Setup profile: Ember
+# Read from OutdoorIntelligence/Ember on 2026-12-13. A new project that reuses "ember"
+# gets every value below unless the project file overrides it. Secrets never go here.
+profile: ember
+platform: native            # web | native | desktop
+targets: [ios, android, web]
+public_facing: true
+
+# Modules a project can switch off. Off means its skill doesn't run and nothing is created.
+modules:
+  payments: true          # off: no RevenueCat or Stripe
+  observability: true     # off: no Sentry or PostHog
+  ota_updates: true       # off: no Capgo
+  video: false            # on: HyperFrames project
+
+stack:
+  framework: angular@20
+  ui: ionic@8
+  native_shell: capacitor@8
+  ios_package_manager: cocoapods
+  node_version_file: .nvmrc
+  language: typescript
+
+repo:
+  host: github
+  owner: OutdoorIntelligence        # override per project
+  visibility: private
+  default_branch: develop
+  release_branches: "release/**"
+  merge: { squash: true, merge_commit: true, rebase: true, delete_branch_on_merge: true, auto_merge: false }
+  labels:                           # GitHub defaults plus:
+    - { name: no-ticket, color: BFBFBF }
+  branch_protection: none           # private repos on the free plan can't use it; hooks + PR gates enforce instead
+  commit_style: conventional        # commitlint @commitlint/config-conventional
+  hooks: [husky:commit-msg, husky:pre-commit, husky:pre-push]   # pre-push runs npm run ci:local
+  claude: { claude_md: true, standards_dir: .claude/standards, worktrees_dir: claude/worktrees }
+
+ci:
+  provider: github-actions
+  workflows:
+    - pr-gates              # one job: npm ci, gates, karma on push/PR to develop and release/**
+    - pr-ticket-check       # PR must name a Linear ticket or carry no-ticket
+    - linear-on-merge       # merged PR moves its Linear ticket to Done (needs LINEAR_API_KEY secret)
+  e2e: playwright
+
+data:
+  database: supabase
+  mode: remote              # local | remote
+  environments: [staging, production]
+  access: through-api       # app calls its own API, not Supabase directly
+  auth: supabase-auth
+
+environments:
+  names: [staging, production]
+  env_var: APP_ENV          # Ember uses EMBER_ENV
+  app_id_suffix: { staging: .staging, production: "" }
+  generated_env: scripts/gen-environment.sh
+
+mobile:
+  bundle_id_pattern: "com.{org_domain}.{slug}"   # Ember: com.emberhq.ember (+ .staging)
+  provisioning: app-provision                   # zaknixon/app-provision skill
+  release: fastlane
+  ota_updates: capgo                            # channel per environment, encrypted bundles
+  cloud_builds: appflow
+  push: firebase
+  in_app_purchases: revenuecat
+
+observability:
+  errors: sentry            # @sentry/angular + sourcemaps on prod build
+  analytics: posthog
+
+payments:
+  mobile: revenuecat
+  web: stripe               # account picked per project: personal | business | new
+
+design:
+  figma: { file_per_project: true, design_md: true, product_md: true }
+  video: hyperframes        # only if the project has video
+
+pipeline:
+  linear: { project_per_app: true, tickets_by_release: true }
+  weekly_planner: { day: monday, time: "07:41", tz: America/Chicago }

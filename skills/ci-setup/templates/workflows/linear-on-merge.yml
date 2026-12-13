@@ -1,0 +1,201 @@
+name: Linear ticket sync on merge
+
+# Any merge (any base branch — default, develop, release/*, ...) moves the
+# ticket to Done and strips pipeline claim labels. This is a GitHub Action
+# rather than a Claude Code hook because `gh pr merge` uses the user's own
+# token, so this same `pull_request: closed` event fires for merges done in
+# the GitHub UI, merges done by Claude, and GitHub auto-merge alike — one
+# workflow covers all three.
+on:
+  pull_request:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  sync-linear:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    steps:
+      - name: Update Linear ticket(s) to Done
+        uses: actions/github-script@v7
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+        with:
+          script: |
+            const { LINEAR_API_KEY } = process.env;
+            if (!LINEAR_API_KEY) {
+              core.setFailed('LINEAR_API_KEY secret is not set on this repo. Run: gh secret set LINEAR_API_KEY -R <org>/<repo>');
+              return;
+            }
+
+            const pr = context.payload.pull_request;
+            const title = pr.title || '';
+            const body = pr.body || '';
+            const headRef = pr.head && pr.head.ref ? pr.head.ref : '';
+
+            // ---- BEGIN: mirrors tooling/linear-merge-sync/logic.js ----
+            // Keep this block in sync with logic.js by hand — the workflow
+            // must stay self-contained (no build step, no local require()).
+            const TICKET_RE = /__ticket_prefix__-(\d+)/gi;
+            const BODY_KEYWORD_RE = /\b(?:closes|fixes|resolves|linear)\s*:?\s+((?:__ticket_prefix__-\d+[\s,]*)+)/gi;
+            const STRIP_SET = [
+              'merging',
+              'reviewing',
+              'ready-for-review',
+              'ready-for-blessing',
+              'blockers-open',
+              'backend-working',
+              'frontend-working',
+              'website-working',
+              'implementing',
+              'building',
+              'fastfollow-working',
+              'ready-for-website-pr',
+            ];
+
+            function normalize(num) {
+              return `__TICKET_PREFIX__-${num}`;
+            }
+
+            function extractAllIds(text) {
+              if (!text) return [];
+              const ids = [];
+              const re = new RegExp(TICKET_RE.source, 'gi');
+              let m;
+              while ((m = re.exec(text)) !== null) {
+                ids.push(normalize(m[1]));
+              }
+              return ids;
+            }
+
+            function extractBodyIds(text) {
+              if (!text) return [];
+              const ids = [];
+              const keywordRe = new RegExp(BODY_KEYWORD_RE.source, 'gi');
+              let m;
+              while ((m = keywordRe.exec(text)) !== null) {
+                const idRe = new RegExp(TICKET_RE.source, 'gi');
+                let idm;
+                while ((idm = idRe.exec(m[1])) !== null) {
+                  ids.push(normalize(idm[1]));
+                }
+              }
+              return ids;
+            }
+
+            function extractTicketIds({ title, body, headRef }) {
+              const ids = [
+                ...extractAllIds(title),
+                ...extractAllIds(headRef),
+                ...extractBodyIds(body),
+              ];
+              return Array.from(new Set(ids));
+            }
+
+            function filterLabels(labels, stripSet) {
+              const strip = new Set(Array.from(stripSet, (s) => String(s).toLowerCase()));
+              return (labels || []).filter((label) => {
+                const name = typeof label === 'string' ? label : label.name;
+                return !strip.has(String(name).toLowerCase());
+              });
+            }
+            // ---- END: mirrors tooling/linear-merge-sync/logic.js ----
+
+            const DONE_STATE_ID = '4f223a37-8091-4390-9be5-087878defe4c';
+            const ticketIds = extractTicketIds({ title, body, headRef });
+
+            if (ticketIds.length === 0) {
+              core.summary.addRaw('No __TICKET_PREFIX__ ticket IDs found on this PR — nothing to sync.').write();
+              return;
+            }
+
+            async function linearRequest(query, variables) {
+              const res = await fetch('https://api.linear.app/graphql', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  // Personal Linear API keys are sent bare, with no "Bearer " prefix.
+                  Authorization: LINEAR_API_KEY,
+                },
+                body: JSON.stringify({ query, variables }),
+              });
+              const json = await res.json();
+              if (json.errors) {
+                throw new Error(JSON.stringify(json.errors));
+              }
+              return json.data;
+            }
+
+            const summaryLines = [];
+            let failed = false;
+
+            for (const ticketId of ticketIds) {
+              try {
+                const data = await linearRequest(
+                  `query($id: String!) {
+                    issue(id: $id) {
+                      id
+                      identifier
+                      state { type }
+                      labels { nodes { id name } }
+                    }
+                  }`,
+                  { id: ticketId }
+                );
+
+                const issue = data && data.issue;
+                if (!issue) {
+                  core.warning(`Linear issue ${ticketId} not found — skipping.`);
+                  summaryLines.push(`- ${ticketId}: not found in Linear (skipped)`);
+                  continue;
+                }
+
+                const stateType = issue.state && issue.state.type;
+                if (stateType === 'canceled' || stateType === 'duplicate') {
+                  summaryLines.push(`- ${issue.identifier}: ${stateType} (left untouched)`);
+                  continue;
+                }
+
+                const currentLabels = (issue.labels && issue.labels.nodes) || [];
+                const keptLabels = filterLabels(currentLabels, STRIP_SET);
+                const labelIds = keptLabels.map((l) => l.id);
+                const strippedNames = currentLabels
+                  .filter((l) => !keptLabels.some((k) => k.id === l.id))
+                  .map((l) => l.name);
+
+                // Linear's native GitHub integration often moves the ticket to
+                // Done a few seconds before this runs — still strip labels then.
+                const alreadyDone = stateType === 'completed';
+                if (alreadyDone && strippedNames.length === 0) {
+                  summaryLines.push(`- ${issue.identifier}: already Done, no claim labels (no-op)`);
+                  continue;
+                }
+
+                const input = alreadyDone ? { labelIds } : { stateId: DONE_STATE_ID, labelIds };
+                await linearRequest(
+                  `mutation($id: String!, $input: IssueUpdateInput!) {
+                    issueUpdate(id: $id, input: $input) { success }
+                  }`,
+                  { id: issue.id, input }
+                );
+
+                const strippedNote = strippedNames.length ? `, stripped [${strippedNames.join(', ')}]` : '';
+                summaryLines.push(`- ${issue.identifier}: ${alreadyDone ? 'already Done' : 'moved to Done'}${strippedNote}`);
+              } catch (err) {
+                failed = true;
+                core.error(`Failed to sync ${ticketId}: ${err.message}`);
+                summaryLines.push(`- ${ticketId}: ERROR — ${err.message}`);
+              }
+            }
+
+            core.summary
+              .addHeading('Linear ticket sync', 3)
+              .addRaw(summaryLines.join('\n'))
+              .write();
+
+            // Fail the run (red X + GitHub failure email) so a bad key or
+            // Linear outage is never silently green.
+            if (failed) core.setFailed('One or more Linear tickets failed to sync — see summary.');

@@ -1,0 +1,26 @@
+# project.yml — written by the setup app, merged over profiles/<profile>.yml.
+name: Stand Planner
+slug: stand-planner
+profile: ember
+pitch: Plan and book hunting stands for your club.
+goal: Club members can see open stands and book one from their phone.
+platform: native
+targets: [ios, android]
+public_facing: true
+stack: { framework: Angular 20, ui: Ionic 8, shell: Capacitor 8, language: TypeScript }
+repo: { host: github, owner: OutdoorIntelligence, name: stand-planner, visibility: private, scaffold_from: OutdoorIntelligence/Ember }
+data: { database: supabase, mode: remote, envs: [staging, production], use: {} }
+mobile: { bundle_id: com.emberhq.standplanner, apple_team: 7C89MV6K4H, play_account: "" }
+modules: { payments: true, observability: true, ota: true, video: false }
+stripe_account: ""
+zak_on_camera: false
+deploy: { web: "", domain: "" }
+ticket_prefix: STP          # Linear team key used in branch names and PR titles
+steps:                       # what the app decided; build-project follows it
+  - { skill: repo, run: cloud }
+  - { skill: ci, run: cloud }
+  - { skill: envs, run: cloud }
+  - { skill: data, run: cloud }
+  - { skill: fastlane, run: cloud }
+  - { skill: appstore, run: mac }
+  - { skill: play, run: mac }

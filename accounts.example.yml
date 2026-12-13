@@ -1,0 +1,20 @@
+# Accounts Zak already has. IDs and names only: keys and passwords stay in 1Password,
+# .env files or GitHub secrets. Copy to accounts.yml and fill in once.
+github:
+  personal: zaknixon
+  orgs: [OutdoorIntelligence]
+apple:
+  team_id: 7C89MV6K4H                 # from Ember's fastlane/Appfile
+  asc_team_id: ""
+  match_git_url: git@github.com:zaknixon/ios-certs.git   # guess: confirm
+google_play:
+  developer_account: ""
+  service_account_json: ~/.ember-release/play-service-account.json
+supabase: { org: "" }
+sentry: { org: "" }
+posthog: { project_region: us }
+revenuecat: { project: "" }
+stripe: { personal: "", business: "" }
+figma: { plan: "" }
+linear: { team: "" }
+capgo: { org: "" }

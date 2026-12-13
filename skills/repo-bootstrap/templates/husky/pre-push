@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Zak. All rights reserved.
+# Runs the same gates as CI before every push. Emergency bypass: HUSKY=0 git push
+set -e
+cd "$(git rev-parse --show-toplevel)"
+if npm run | grep -q " ci:local"; then npm run ci:local; else echo "No ci:local script; skipping local gates"; fi
