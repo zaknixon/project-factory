@@ -2,7 +2,6 @@
 name: Stand Planner
 slug: stand-planner
 profile: ember
-pitch: Plan and book hunting stands for your club.
 goal: Club members can see open stands and book one from their phone.
 platform: native
 targets: [ios, android]

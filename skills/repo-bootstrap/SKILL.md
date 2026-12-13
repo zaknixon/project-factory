@@ -6,7 +6,7 @@ description: Use when a project-factory build needs its code repo created and se
 # Repo bootstrap
 
 Uses: `repo.*`, `scaffold_from`, `stack.scaffold`, `stack.gitignore`, `stack.hooks`,
-`stack.copyright_comment`, `copyright`, `name`, `pitch`, `ticket_prefix`.
+`stack.copyright_comment`, `copyright`, `name`, `goal`, `ticket_prefix`.
 
 ## 1. Create the repo on `repo.host`
 - **github**: `gh api orgs/{owner}/repos -f name={repo.name} -F private={visibility==private}`, or
