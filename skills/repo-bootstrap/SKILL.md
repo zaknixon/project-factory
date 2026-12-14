@@ -60,6 +60,8 @@ Uses: `repo.*`, `scaffold_from`, `stack.scaffold`, `stack.gitignore`, `stack.hoo
 - `CLAUDE.md` from `templates/CLAUDE.md`, filled in. `__LAYOUT__` is a `## Layout` table of part,
   folder, stack and package (empty for a single app). `__EXTRA_COMMANDS__` covers run commands, adding a
   dependency, and anything the stack notes say a reader needs, such as a Node minimum.
+  `__VAULT_PATH__` is the expanded `vault.path`; drop the `## Decisions` section when
+  `vault.enabled` is false.
 - `project.yml` at the root, as given.
 - `copyright` at the top of every generated source file, using `stack.copyright_comment`.
 

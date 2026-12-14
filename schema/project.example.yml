@@ -22,6 +22,7 @@ domain: standhunt.com     # bought by Zak; parts hang addresses off it
 parts:                    # main app first; the setup app writes these
   - { id: app, name: Mobile app, stack: ionic-angular, repo: stand-planner, folder: apps/app, host: Vercel, address: app.standhunt.com, public: true, database: true }
   - { id: site, name: Marketing site, stack: astro, repo: stand-planner, folder: apps/site, host: Vercel, address: standhunt.com, public: true, database: false }
+vault: { enabled: true, path: "/Users/vertiv/Documents/Software_Side_Projects/StandPlannerVault" }   # optional; defaults.yml has the default
 ticket_prefix: STP          # Linear team key used in branch names and PR titles
 steps:                       # what the app decided; build-project follows it
   - { skill: repo, run: cloud }

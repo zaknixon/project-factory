@@ -47,6 +47,7 @@ offer the fold.
 | Order | Step | Skill | Runs when |
 |---|---|---|---|
 | 1 | repo | repo-bootstrap | always |
+| 1a | vault | vault-setup | `vault.enabled` (default on; `mac` in a cloud run) |
 | 1b | icon | (below) | always |
 | 2 | ci | ci-setup | always |
 | 3 | envs | env-setup | always |

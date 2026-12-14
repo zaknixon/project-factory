@@ -21,6 +21,11 @@ __EXTRA_COMMANDS__
 - Conventional commits. PR titles start with the Linear ticket (`__TICKET_PREFIX__-123: ...`) or the
   PR carries the `no-ticket` label.
 
+## Decisions
+The project's Obsidian vault is `__VAULT_PATH__`. Before a product or priority decision, read its
+`inputs/` (competitors, news, reports, data, product) and `decisions/`. Record each decision in
+`decisions/` from `templates/decision.md`, linking the input notes it used and its Linear ticket.
+
 ## Environments
 `__ENV_VAR__` is `staging` (default) or `production`. Never point a staging build at production.
 
