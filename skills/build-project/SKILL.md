@@ -50,10 +50,11 @@ client wired. A part with no `address` is internal: deploy it with preview URLs 
 | 5 | release | none yet: msix, dmg, vercel, docker | do by hand, then note the skill to write |
 | 5b | deploy | none yet (web-deploy) | each part with a `host`: create the host project rooted at its folder, attach `address` under `domain`, preview per PR; DNS is a Zak step |
 | 6 | observability, payments, ota, video | none yet | the module is on |
-| 7 | appstore, play | Zak's Mac | native with ios / android targets |
+| 7 | appstore, play | store-provision | native with ios / android targets (Chrome; asks before creating store apps) |
 
 Follow `project.yml: steps` when it's given: `skip (...)` means skip, `app` means the setup page
-already did it, and `mac` means list the commands for Zak. A failed step blocks only the steps that
+already did it, and `mac` means list the commands for Zak. For appstore and play, run store-provision through Claude in
+Chrome instead of listing them: Zak is signed in there. A failed step blocks only the steps that
 depend on it.
 
 ### Icon
