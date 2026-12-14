@@ -17,8 +17,8 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     outputs:
-      # one line per part: <id>: ${{ steps.filter.outputs.<id> }}
-__PART_OUTPUTS__
+      # repeat this line once per part
+      __PART_ID__: ${{ steps.filter.outputs.__PART_ID__ }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
@@ -29,8 +29,10 @@ __PART_OUTPUTS__
               - 'package.json'
               - 'package-lock.json'
               - '.github/workflows/gates.yml'
-            # one block per part: <id>: [*shared, 'apps/<folder>/**']
-__PART_FILTERS__
+            # repeat this block once per part
+            __PART_ID__:
+              - *shared
+              - 'apps/__PART_FOLDER__/**'
 
   no-generated-env:
     runs-on: ubuntu-latest

@@ -27,9 +27,9 @@ the slug in capitals.
    Unknown toolchain: look up the official setup action.
    **Monorepo:** use `templates/github/gates-monorepo.yml` instead. It has a `changes` job
    (`dorny/paths-filter`) and one matrix job per part, so a part's checks run only when its folder
-   or a shared root file changes. Fill `__PART_IDS__` (`app, site`), `__PART_OUTPUTS__` (one
-   `<id>: ${{ steps.filter.outputs.<id> }}` line per part), `__PART_FILTERS__` (one
-   `<id>: [*shared, 'apps/<folder>/**']` block per part) and `__slug__`.
+   or a shared root file changes. Fill `__PART_IDS__` (`app, site`) and `__slug__`, and
+   repeat the `__PART_ID__` output line and filter block once per part (`__PART_FOLDER__` is its
+   folder under `apps/`).
 2. `ticket-check` and `linear-on-merge`: copy `templates/github/` as they are, replacing
    `__TICKET_PREFIX__`, `__ticket_prefix__` and `__DONE_STATE_ID__` (the team's `completed` state,
    from Linear's `list_issue_statuses`). Create the `no-ticket` label.
