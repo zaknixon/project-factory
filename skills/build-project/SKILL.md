@@ -47,8 +47,8 @@ client wired. A part with no `address` is internal: deploy it with preview URLs 
 | 3 | envs | env-setup | always |
 | 4 | data | supabase-setup | `data.database: supabase` |
 | 5 | release | fastlane-setup | `release: fastlane` and an ios or android target |
-| 5 | release | none yet: msix, dmg, vercel, docker | do by hand, then note the skill to write |
-| 5b | deploy | none yet (web-deploy) | each part with a `host`: create the host project rooted at its folder, attach `address` under `domain`, preview per PR; DNS is a Zak step |
+| 5 | release | none yet: msix, dmg, docker (`vercel` is web-deploy) | do by hand, then note the skill to write |
+| 5b | deploy | web-deploy | each part with a `host` |
 | 6 | observability, payments, ota, video | none yet | the module is on |
 | 7 | appstore, play | Zak's Mac | native with ios / android targets |
 
