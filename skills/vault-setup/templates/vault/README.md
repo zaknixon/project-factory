@@ -22,6 +22,7 @@ Linear: `__TICKET_PREFIX__`
 | `inputs/reports/` | Analyst reports and studies. Drop the PDF here with a summary note beside it. |
 | `inputs/data/` | Metric exports, surveys, analytics snapshots. |
 | `inputs/product/` | Product info, user feedback, interviews, support themes. |
+| `planner/` | Weekly digests from the planner: new inputs, proposed decisions, approval checklist. |
 | `decisions/` | One note per decision. Links its inputs and its Linear ticket. |
 | `research/` | Deeper research written for a question. |
 | `specs/` | Feature specs. |
@@ -30,6 +31,8 @@ Linear: `__TICKET_PREFIX__`
 | `templates/` | Note templates. Point Obsidian's Templates plugin at this folder. |
 
 ## Rules for notes
+- Agents: read `CLAUDE.md`, then `INDEX.md` (the one-line index of every note, rebuilt by `/vault-index`).
+- Every note has a one-line `summary` in its properties. The index is built from it.
 - Name input notes `YYYY-MM-DD short-title` so they sort by date.
 - Every input note has `source`, `date` and `type` in its properties (see `templates/input-note.md`).
 - Every decision links at least one input with `[[wikilinks]]`. A decision with no input says so in

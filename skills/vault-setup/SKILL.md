@@ -21,7 +21,8 @@ written yet). This skill only creates the vault and wires the path.
    ```
    skills/vault-setup/templates/make-vault.sh "<vault path>" "{Name}" "<goal>" "<repo path>" "<ticket_prefix>"
    ```
-   It copies `templates/vault/`, fills the README, and sets Obsidian's Templates folder. Re-running
+   It copies `templates/vault/`, fills the README and the vault `CLAUDE.md` (agent rules: read
+   `INDEX.md` first, search frontmatter before note bodies), and sets Obsidian's Templates folder. Re-running
    it never overwrites a file; it only adds what's missing.
    **In a cloud run:** the Mac's disk isn't reachable. Mark the step `mac` and put that command in
    `SETUP.md` and the report for Zak to run.
@@ -30,5 +31,6 @@ written yet). This skill only creates the vault and wires the path.
 5. Put the vault path in `SETUP.md` and the report.
 
 ## Done when
-The vault exists with every folder and both templates, the repo's `CLAUDE.md` names its path, and
+The vault exists with every folder (including `planner/`), both templates, `CLAUDE.md`, `INDEX.md`
+and `log.md`, the repo's `CLAUDE.md` names its path, and
 nothing in an existing vault was overwritten.

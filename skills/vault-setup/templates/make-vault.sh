@@ -12,14 +12,15 @@ export REPO_PATH="${4:-}"
 export TICKET_PREFIX="${5:-}"
 SKELETON="$(cd "$(dirname "$0")" && pwd)/vault"
 
-had_readme=false
-[ -f "$VAULT/README.md" ] && had_readme=true
+# Files that get placeholders filled, only when this run creates them.
+new_files=()
+for f in README.md CLAUDE.md; do [ -f "$VAULT/$f" ] || new_files+=("$VAULT/$f"); done
 
 mkdir -p "$VAULT"
 rsync -a --ignore-existing "$SKELETON/" "$VAULT/"
 
-if [ "$had_readme" = false ]; then
-  perl -pi -e 's/__NAME__/$ENV{NAME}/g; s/__PITCH__/$ENV{PITCH}/g; s/__REPO_PATH__/$ENV{REPO_PATH}/g; s/__TICKET_PREFIX__/$ENV{TICKET_PREFIX}/g' "$VAULT/README.md"
+if [ ${#new_files[@]} -gt 0 ]; then
+  perl -pi -e 's/__NAME__/$ENV{NAME}/g; s/__PITCH__/$ENV{PITCH}/g; s/__REPO_PATH__/$ENV{REPO_PATH}/g; s/__TICKET_PREFIX__/$ENV{TICKET_PREFIX}/g' "${new_files[@]}"
 fi
 
 # Templates plugin points at templates/ so new notes start from the skeleton.

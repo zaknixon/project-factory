@@ -1,4 +1,5 @@
 ---
+summary: ""      # one line: what a reader learns from this note
 type: competitor   # competitor | news | report | data | product
 date: {{date}}
 source: ""         # URL, file or person

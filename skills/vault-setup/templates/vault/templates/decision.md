@@ -1,4 +1,6 @@
 ---
+summary: ""      # one line: the decision
+type: decision
 date: {{date}}
 status: proposed   # proposed | decided | reversed
 basis: inputs      # inputs | judgment
