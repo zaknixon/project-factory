@@ -30,12 +30,13 @@ dotnet-desktop, dotnet-avalonia. A build on an unknown stack writes a new stack 
 | env-setup | One config per environment, picked by one variable | `stack.env`, `environments` | always |
 | supabase-setup | Supabase project per environment, client wired, first migration | `data`, `stack.db_client` | a database is defined |
 | fastlane-setup | TestFlight + Play internal lanes, signing, release workflow | `stack.fastlane`, `mobile` | `stack.release: fastlane` |
+| web-deploy | Vercel project per part, linked to the repo, APP_ENV per environment, previews per PR, production held | `parts`, `domain`, `stack.env` | a part has a `host` |
 | app-store-provision | Bundle IDs, App Store record, signing | `mobile` | iOS target (Zak's Mac, zaknixon/app-provision) |
 
 Notes for the next skills: [docs/skill-notes-beaut.md](docs/skill-notes-beaut.md).
 
 Still to write: observability-setup (Sentry + PostHog), payments-setup (RevenueCat / Stripe),
-ota-setup (Capgo), play-provision, web-deploy (Vercel), msix-release, save-template.
+ota-setup (Capgo), play-provision, msix-release, save-template.
 
 ## Other files
 - `accounts.example.yml` — accounts Zak already has. Copy to `accounts.yml`. IDs only, never keys.
