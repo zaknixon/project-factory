@@ -2,7 +2,8 @@
 summary: ""      # one line: the decision
 type: decision
 date: {{date}}
-status: proposed   # proposed | decided | reversed
+status: proposed   # proposed | decided | reanalyze | rejected | superseded | reversed
+review_note: ""    # with reanalyze or rejected: why (the planner re-runs with it)
 basis: inputs      # inputs | judgment
 linear: ""         # ticket id, e.g. ABC-123
 tags:

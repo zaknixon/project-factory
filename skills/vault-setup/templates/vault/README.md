@@ -21,6 +21,7 @@ Linear: `__TICKET_PREFIX__`
 | `inputs/news/` | Industry and market news. |
 | `inputs/reports/` | Analyst reports and studies. Drop the PDF here with a summary note beside it. |
 | `inputs/data/` | Metric exports, surveys, analytics snapshots. |
+| `inputs/ideas/` | Zak's own ideas and hunches. One note per idea. |
 | `inputs/product/` | Product info, user feedback, interviews, support themes. |
 | `planner/` | Weekly digests from the planner: new inputs, proposed decisions, approval checklist. |
 | `decisions/` | One note per decision. Links its inputs and its Linear ticket. |
@@ -37,4 +38,6 @@ Linear: `__TICKET_PREFIX__`
 - Every input note has `source`, `date` and `type` in its properties (see `templates/input-note.md`).
 - Every decision links at least one input with `[[wikilinks]]`. A decision with no input says so in
   its `basis` property (`basis: judgment`).
+- Reviewing a decision: `decided` approves it (the planner makes the Linear ticket), `reanalyze` plus a
+  `review_note` makes the planner redo it with your note, `rejected` drops it.
 - Link to notes with `[[wikilinks]]`, to the web with `[text](url)`.

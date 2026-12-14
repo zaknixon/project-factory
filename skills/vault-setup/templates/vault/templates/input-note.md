@@ -1,6 +1,6 @@
 ---
 summary: ""      # one line: what a reader learns from this note
-type: competitor   # competitor | news | report | data | product
+type: competitor   # competitor | news | report | data | product | idea
 date: {{date}}
 source: ""         # URL, file or person
 who: ""            # competitor or publisher, if any

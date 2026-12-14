@@ -1,6 +1,6 @@
 ---
 name: vault-setup
-description: Use when a project-factory build runs (vault.enabled, on by default). Creates the project's Obsidian vault — inputs (competitors, news, reports, data, product), decisions, research, specs, retros, runs — and points the repo's CLAUDE.md at it, so decisions are made from and recorded in one place.
+description: Use when a project-factory build runs (vault.enabled, on by default). Creates the project's Obsidian vault — inputs (competitors, news, reports, data, product, ideas), decisions, research, specs, retros, runs — and points the repo's CLAUDE.md at it, so decisions are made from and recorded in one place.
 ---
 
 # Vault setup

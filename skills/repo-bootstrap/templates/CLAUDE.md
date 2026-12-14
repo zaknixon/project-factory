@@ -23,7 +23,7 @@ __EXTRA_COMMANDS__
 
 ## Decisions
 The project's Obsidian vault is `__VAULT_PATH__`. Before a product or priority decision, read its
-`inputs/` (competitors, news, reports, data, product) and `decisions/`. Record each decision in
+`inputs/` (competitors, news, reports, data, product, ideas) and `decisions/`. Record each decision in
 `decisions/` from `templates/decision.md`, linking the input notes it used and its Linear ticket.
 
 ## Environments
