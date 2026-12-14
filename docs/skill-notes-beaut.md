@@ -2,6 +2,11 @@
 
 What the build did by hand, and what a skill for each step needs.
 
+**Folded in 2026-12-13.** Every note below now lives in a skill or a stack file: repo-bootstrap,
+ci-setup, build-project (icon, folding a part, progress file), `stacks/expo.yml` and `stacks/astro.yml`
+(`notes:`), web-deploy, store-provision and video-setup. Keep this file as the history; change the
+skills, not this file.
+
 ## build-project / repo-bootstrap
 - **Repo that exists but is empty** (the setup app makes it first). There is no default branch to
   open a PR against. What worked: push a one-file base commit (README) to `main`, set

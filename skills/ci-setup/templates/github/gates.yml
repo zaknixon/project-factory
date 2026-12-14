@@ -12,12 +12,24 @@ concurrency:
 permissions:
   contents: read
 jobs:
+  no-generated-env:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fail if a generated env file is tracked
+        run: |
+          if git ls-files | grep -E '(^|/)\.env\.local$'; then
+            echo "::error::Generated .env.local is tracked. Remove it with git rm --cached."; exit 1
+          fi
   gates:
     runs-on: __RUNNER__
+    env:
+      APP_ENV: staging
     steps:
       - uses: actions/checkout@v4
       # __TOOLCHAIN__: replace this line with the setup step(s) from the ci-setup toolchain table
       - run: __INSTALL__
       - run: __LINT__
+      - run: __TYPECHECK__
       - run: __BUILD__
       - run: __TEST__

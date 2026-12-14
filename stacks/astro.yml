@@ -1,7 +1,7 @@
 id: astro
 label: Astro (content sites)
 platforms: [web]
-toolchain: { node: "22" }
+toolchain: { node: "24" }
 runner: ubuntu-latest
 scaffold:
   - npm create -y astro@latest . -- --template minimal --typescript strict --install --no-git --yes
@@ -15,3 +15,10 @@ env: { strategy: dotenv, files: ".env.{env}", var: APP_ENV }
 db_client: supabase-js
 release: vercel
 copyright_comment: "// "
+# Learned on Beaut (Astro 7), 2026-12-13
+notes:
+  - "Astro 7 needs Node >= 22.23.4; the root .nvmrc pins 24. Say so in CLAUDE.md."
+  - "Build with the environment: \"build\": \"astro build --mode ${APP_ENV:-staging}\"; env files are .env.staging / .env.production."
+  - "The scaffold's .gitignore ignores .env.production: remove that line."
+  - "Content collections: import z from 'astro/zod' (not 'astro:content') in src/content.config.ts."
+  - "A blog folded into the site: a 'blog' collection in src/content/blog/, pages src/pages/blog/index.astro and src/pages/blog/[...slug].astro, 'draft: true' hides a post."
