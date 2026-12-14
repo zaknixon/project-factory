@@ -16,5 +16,7 @@ hard-code a framework: they read these keys.
 | `db_client` | supabase-setup | How the app talks to Supabase: `supabase-js`, `supabase-csharp`, `supabase-swift`, `none` |
 | `release` | build-project | `fastlane` (iOS/Android), `msix`, `dmg`, `vercel`, `docker`, `none` |
 | `copyright_comment` | repo-bootstrap | Comment style for the header line |
+| `typecheck` | ci-setup, hooks | Type check command, or empty when `lint` already covers it |
+| `notes` | repo-bootstrap | Fixes the last real build of this stack needed. Apply each after scaffolding; add new ones when a build teaches you something |
 
 Add a stack by copying the closest file. The setup app's stack dropdown should match these ids.

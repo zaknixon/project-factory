@@ -104,7 +104,7 @@ jobs:
             }
             // ---- END: mirrors tooling/linear-merge-sync/logic.js ----
 
-            const DONE_STATE_ID = '4f223a37-8091-4390-9be5-087878defe4c';
+            const DONE_STATE_ID = '__DONE_STATE_ID__';
             const ticketIds = extractTicketIds({ title, body, headRef });
 
             if (ticketIds.length === 0) {
@@ -113,7 +113,7 @@ jobs:
             }
 
             async function linearRequest(query, variables) {
-              const res = await fetch('https://api.linear.app/graphql', {
+              const res = await fetch('https://api.linear.app/__ticket_prefix__phql', {
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',
@@ -166,7 +166,7 @@ jobs:
                   .filter((l) => !keptLabels.some((k) => k.id === l.id))
                   .map((l) => l.name);
 
-                // Linear's native GitHub integration often moves the ticket to
+                // Linear's native GitHub inte__ticket_prefix__tion often moves the ticket to
                 // Done a few seconds before this runs — still strip labels then.
                 const alreadyDone = stateType === 'completed';
                 if (alreadyDone && strippedNames.length === 0) {

@@ -1,7 +1,7 @@
 id: expo
 label: React Native + Expo
 platforms: [native]
-toolchain: { node: "22" }
+toolchain: { node: "24" }
 runner: ubuntu-latest
 scaffold:
   - npx -y create-expo-app@latest . --template default --yes
@@ -9,6 +9,7 @@ install: npm ci
 build: npx expo export --platform all
 test: npx jest --passWithNoTests
 lint: npx expo lint
+typecheck: npx tsc --noEmit
 gitignore: [Node]
 hooks: husky
 env: { strategy: dotenv, files: ".env.{env}", var: APP_ENV }
@@ -20,3 +21,13 @@ fastlane:
   ios_workspace: "ios/{Name}.xcworkspace"
   ios_scheme: "{Name}"
   android_dir: android
+# Learned on Beaut (SDK 58, RN 0.88, React 19.3, TS 6), 2026-12-13
+notes:
+  - "Swap app.json for app.config.ts so APP_ENV picks identity: name '{Name}' / '{Name} Staging', bundle id with '.staging' in staging. Delete the template's expo.icon and starter images."
+  - "Web: set web.output 'single' (an SPA for Vercel), not 'static'."
+  - "Tests live in __tests__/ at the part root, never under src/app/ (every file there becomes an Expo Router route)."
+  - "RNTL 14 render is async: write 'await render(...)'."
+  - "TS 6 doesn't load global jest types: import test/expect from '@jest/globals'."
+  - "Mock AsyncStorage: __mocks__/@react-native-async-storage/async-storage.js re-exporting its jest mock. Use relative requires for assets in tested files (the @/assets alias doesn't resolve in jest)."
+  - "Add the typecheck script: \"typecheck\": \"tsc --noEmit\"."
+  - "Add dependencies with 'npx expo install <pkg>' from the part folder."

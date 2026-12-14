@@ -6,11 +6,15 @@ __PITCH__
 Built by project-factory from `project.yml` (stack: __STACK__, profile: __PROFILE__). To change a
 setting, edit `project.yml` and re-run the matching skill rather than hand-editing generated config.
 
-## Commands
+__LAYOUT__
+
+## Commands (from the repo root)
 - Install: `__INSTALL__`
 - Build: `__BUILD__`
 - Test: `__TEST__`
 - Lint: `__LINT__`
+- Typecheck: `__TYPECHECK__`
+__EXTRA_COMMANDS__
 
 ## Branches and commits
 - Default branch: `__DEFAULT_BRANCH__`. Branch names: `zak/__ticket_prefix__-123-short-slug`.

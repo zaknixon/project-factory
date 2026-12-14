@@ -37,6 +37,11 @@ Run repo-bootstrap's scaffold, ci-setup's gates and env-setup once per part, wit
 merged in and commands run from its folder. In a monorepo, CI gets one Gates job per part, filtered
 to changes under its folder. supabase-setup runs once; only parts with `database: true` get the
 client wired. A part with no `address` is internal: deploy it with preview URLs only.
+A part can be **folded into another** instead of getting its own folder and host, for example
+`mount: site/blog`, meaning a blog at `/blog` of the marketing site. Build it inside that part
+(see the stack's notes) and skip its own repo, CI job and deploy. Zak chose this for Beaut: one
+project, and search traffic stays on one domain. When the setup app asks for a blog subdomain,
+offer the fold.
 
 ## 2. Run the steps
 | Order | Step | Skill | Runs when |
@@ -49,7 +54,8 @@ client wired. A part with no `address` is internal: deploy it with preview URLs 
 | 5 | release | fastlane-setup | `release: fastlane` and an ios or android target |
 | 5 | release | none yet: msix, dmg, docker (`vercel` is web-deploy) | do by hand, then note the skill to write |
 | 5b | deploy | web-deploy | each part with a `host` |
-| 6 | observability, payments, ota, video | none yet | the module is on |
+| 6 | video | video-setup | `zak_on_camera` or `modules.video` |
+| 6 | observability, payments, ota | none yet | the module is on |
 | 7 | appstore, play | store-provision | native with ios / android targets (Chrome; asks before creating store apps) |
 
 Follow `project.yml: steps` when it's given: `skip (...)` means skip, `app` means the setup page
@@ -64,6 +70,34 @@ the stack needs: Capacitor `npx @capacitor/assets generate`, Expo `app.json` ico
 AppIcon set, .NET `.ico` (16–256), web favicons + `apple-touch-icon`. If it can't be fetched, or no
 icon is set, keep the scaffold's icon (or a plain placeholder with the project's initial) and list
 it in the report.
+- The asset is often a **screenshot** of the setup app (portrait, rounded card corners, UI buttons
+  in a corner). Look at it first. Crop the largest square that avoids those, and save it as
+  `assets/icon-square.png`. Then make a 1024px master, `assets/icon.png`. If that means upscaling
+  (Beaut went from 289px to 1024px), say so in the report. Zak is fine keeping a soft starter icon.
+- Use ImageMagick (`magick`), which is on Zak's Mac. PIL isn't installed.
+- **Expo:** replace `icon.png`, the Android adaptive foreground, background and monochrome,
+  `splash-icon.png` and `favicon.png`. Delete the template's `expo.icon` and starter images.
+- **Astro and other web parts:** `favicon.ico` (16/32/48), `apple-touch-icon.png` (180),
+  `icon-192.png` and `icon-512.png`.
+
+## 2a. Show progress
+Zak watches the build in the `factory-progress` pane (a Claude Code mod that reads
+`/Users/vertiv/.claude/factory-progress.json`). Write that file at the start, then again each time a
+step changes:
+```json
+{ "project": "{Name}", "updated": "HH:MM",
+  "steps": [ { "id": "repo", "label": "Repo + scaffold", "status": "running" },
+             { "id": "play", "label": "Play app", "status": "waiting",
+               "action": "Say yes to the Play declarations" } ] }
+```
+- One entry per step in the table above. Leave out steps that don't run.
+- `status` is one of `done`, `running`, `waiting` (needs Zak), `blocked` or `skipped`.
+- `label`: 3 words at most. `note`: a few words, such as `staging + prod`.
+- `action` (only when waiting): the one thing Zak does, starting with a verb.
+- Order: waiting first, then running, then the rest in step order.
+
+At the end, remove everything that's finished from the waiting list, so the pane shows what's left
+to do and nothing else.
 
 ## 3. Ask Zak before
 Anything that bills (new Supabase project, paid plan, domain), pushing to the default branch of a

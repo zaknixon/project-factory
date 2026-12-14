@@ -31,6 +31,7 @@ dotnet-desktop, dotnet-avalonia. A build on an unknown stack writes a new stack 
 | supabase-setup | Supabase project per environment, client wired, first migration | `data`, `stack.db_client` | a database is defined |
 | fastlane-setup | TestFlight + Play internal lanes, signing, release workflow | `stack.fastlane`, `mobile` | `stack.release: fastlane` |
 | web-deploy | Vercel project per part, linked to the repo, APP_ENV per environment, previews per PR, production held | `parts`, `domain`, `stack.env` | a part has a `host` |
+| video-setup | Takes project + first script from the goal, in Zak's voice | `goal`, `zak_on_camera`, `modules.video` | video on |
 | store-provision | Bundle IDs (ASC API), App Store record and Play app (Claude in Chrome), right accounts, asks before creating | `mobile`, `name` | ios / android target |
 
 Notes for the next skills: [docs/skill-notes-beaut.md](docs/skill-notes-beaut.md).
