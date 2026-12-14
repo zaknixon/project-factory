@@ -32,6 +32,8 @@ dotnet-desktop, dotnet-avalonia. A build on an unknown stack writes a new stack 
 | fastlane-setup | TestFlight + Play internal lanes, signing, release workflow | `stack.fastlane`, `mobile` | `stack.release: fastlane` |
 | app-store-provision | Bundle IDs, App Store record, signing | `mobile` | iOS target (Zak's Mac, zaknixon/app-provision) |
 
+Notes for the next skills: [docs/skill-notes-beaut.md](docs/skill-notes-beaut.md).
+
 Still to write: observability-setup (Sentry + PostHog), payments-setup (RevenueCat / Stripe),
 ota-setup (Capgo), play-provision, web-deploy (Vercel), msix-release, save-template.
 
