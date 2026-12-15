@@ -22,7 +22,7 @@ targets: [ios, android, web] # every place it ships, any mix of:
 public_facing: true
 stack: ionic-angular        # id of a file in stacks/
 schedule: { runs: manual }  # cli only: manual | schedule (+ cron: "0 7 * * *"); left out for other targets
-repo: { host: github, owner: OutdoorIntelligence, name: stand-planner, visibility: private, scaffold_from: OutdoorIntelligence/Ember, layout: monorepo }
+repo: { host: github, owner: OutdoorIntelligence, name: stand-planner, visibility: private, scaffold_from: OutdoorIntelligence/Ember, layout: monorepo }   # host: github | gitlab | bitbucket (from the hub's Connections); existing: true = clone and set up this repo instead of creating it
 data: { database: supabase, mode: remote, envs: [staging, production], use: {} }
 mobile: { bundle_id: com.emberhq.standplanner, apple_team: 7C89MV6K4H, play_account: "" }   # store targets only; extensions get .widget / .watchkitapp after it
 modules: { payments: true, observability: true, ota: true, video: false }

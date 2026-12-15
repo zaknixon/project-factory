@@ -8,6 +8,11 @@ description: Use when a project-factory build needs its code repo created and se
 Uses: `repo.*`, `scaffold_from`, `stack.scaffold`, `stack.gitignore`, `stack.hooks`,
 `stack.copyright_comment`, `copyright`, `name`, `goal`, `ticket_prefix`.
 
+
+If `repo.existing` is true the repo is already there (Zak picked it on the setup page): clone it, branch, and add only
+what is missing. Never create, rename or change the visibility of an existing repo. `repo.host` may be gitlab or
+bitbucket: use glab, or the Bitbucket API, the same way.
+
 ## 1. Create the repo on `repo.host`
 - **github**: `gh api orgs/{owner}/repos -f name={repo.name} -F private={visibility==private}`, or
   `user/repos` when the owner is Zak's account. On HTTP 403 ("not accessible by integration"), ask Zak
