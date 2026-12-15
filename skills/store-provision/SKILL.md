@@ -21,6 +21,11 @@ at Zak's request.
   only, without creating anything. Fill every field, screenshot, then ask: create, or cancel.
 - The two Play declarations are legal acceptances. Tick them only after Zak says yes in chat.
 - One app per environment: `{Name}` → `{bundle_id}` and `{Name} Staging` → `{bundle_id}.staging`.
+- Extra Apple targets add bundle IDs, not apps: for each of ios-widget, watchos-app, macos-app and
+  macos-widget in `targets`, register `{bundle_id}{suffix}` and `{bundle_id}.staging{suffix}` (suffixes
+  in `stacks/swiftui.yml extensions`) with the App Groups capability on the app and widgets
+  (`group.{bundle_id}`). A macOS app goes on the same App Store record as a second platform (+ macOS
+  in App Store Connect), not a new record. Pass the extra pairs to the script below.
 
 ## 1. Bundle IDs (no password)
 ```bash

@@ -1,6 +1,9 @@
 id: ionic-angular
 label: Angular + Ionic + Capacitor
 platforms: [native, web]
+targets: [ios, android, web]
+# ios-widget, macos-app, macos-widget, watchos-app: not built by this stack. build-project adds a SwiftUI part
+# (stacks/swiftui.yml) in apps/apple for them, sharing the bundle ID root and the App Group.
 toolchain: { node: "22" }
 runner: ubuntu-latest
 scaffold:

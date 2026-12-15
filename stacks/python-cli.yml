@@ -1,6 +1,7 @@
 id: python-cli
 label: Python scripts / CLI (uv)
 platforms: [cli]
+targets: [cli]
 toolchain: { python: "3.12", uv: "latest" }   # ci-setup: actions/setup-python@v5 + astral-sh/setup-uv@v6
 runner: ubuntu-latest
 scaffold:

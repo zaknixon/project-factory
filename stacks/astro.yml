@@ -1,6 +1,7 @@
 id: astro
 label: Astro (content sites)
 platforms: [web]
+targets: [web]
 toolchain: { node: "24" }
 runner: ubuntu-latest
 scaffold:

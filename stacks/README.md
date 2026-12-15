@@ -5,6 +5,8 @@ hard-code a framework: they read these keys.
 
 | Key | Used by | Meaning |
 |---|---|---|
+| `targets` | build-project, setup app | Deployment targets this stack builds itself. Others in `config.targets` need another part (Apple widget/watch/Mac targets: a SwiftUI part) |
+| `extensions` | repo-bootstrap, fastlane-setup, store-provision | swiftui only: one Xcode target per Apple target, its bundle suffix, host app and App Group |
 | `scaffold` | repo-bootstrap | Shell commands that create an empty project in `.` (run when no `scaffold_from`) |
 | `toolchain` | ci-setup | Runtime to install in CI: `node`, `dotnet`, `xcode`, `rust`, `python`… with a version |
 | `install` / `build` / `test` / `lint` | ci-setup, hooks | Commands, run from the repo root |

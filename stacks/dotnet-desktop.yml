@@ -1,6 +1,7 @@
 id: dotnet-desktop
 label: C# / .NET desktop (WPF)
 platforms: [desktop]
+targets: [windows]
 toolchain: { dotnet: "9.0" }
 runner: windows-latest
 scaffold:

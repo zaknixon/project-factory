@@ -1,6 +1,7 @@
 id: tauri
 label: Tauri + React
 platforms: [desktop]
+targets: [macos-app, windows, linux]
 toolchain: { node: "22", rust: stable }
 runner: ubuntu-latest
 scaffold:

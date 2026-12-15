@@ -17,8 +17,14 @@ Merge these, later files winning, key by key:
 Zak's accounts come from the prompt or `accounts.yml`. Use them, and never create a new account on a
 service Zak already has.
 
-If `stack` is empty, pick the file in `stacks/` that best fits the idea, platform and targets, and
-note why in the report. If no stack fits (say, a Go CLI), write a new `stacks/<id>.yml` in this repo
+`targets` is a list: a project can ship to several places at once (web + ios + android, or ios +
+ios-widget + watchos-app). Read `macos` in an old file as `macos-app`. Every step below runs only for
+the targets it applies to, never because of `platform` alone.
+
+If `stack` is empty, pick the file in `stacks/` that best fits the idea and targets (web + ios +
+android: ionic-angular or expo; Apple only: swiftui; cli: python-cli), and note why in the report.
+If `targets` has ios-widget, macos-app, macos-widget or watchos-app and the stack's own `targets`
+doesn't list them, add a SwiftUI part (`apps/apple`, stack swiftui) for those targets and say so. If no stack fits (say, a Go CLI), write a new `stacks/<id>.yml` in this repo
 following `stacks/README.md`, and commit it on a branch for Zak to review.
 
 Expand placeholders in every string: `{slug}`, `{Name}` (PascalCase), `{name}`, `{env}`, `{Env}`,
@@ -52,12 +58,13 @@ offer the fold.
 | 2 | ci | ci-setup | always |
 | 3 | envs | env-setup | always |
 | 4 | data | supabase-setup | `data.database: supabase` |
-| 5 | release | fastlane-setup | `release: fastlane` and an ios or android target |
+| 5 | release | fastlane-setup | a store target (ios, ios-widget, watchos-app, macos-app, macos-widget, android) and that part's stack has `release: fastlane` |
 | 5 | release | none yet: msix, dmg, docker (`vercel` is web-deploy) | do by hand, then note the skill to write |
-| 5b | deploy | web-deploy | each part with a `host` |
+| 5b | deploy | web-deploy | each part with a `host` (web / api targets only; a cli project has none) |
+| 5c | schedule | none yet | cli with `schedule.runs: schedule`: a GitHub Actions cron workflow, or launchd on Zak's Mac when it needs local files |
 | 6 | video | video-setup | `zak_on_camera` or `modules.video` |
 | 6 | observability, payments, ota | none yet | the module is on |
-| 7 | appstore, play | store-provision | native with ios / android targets (Chrome; asks before creating store apps) |
+| 7 | appstore, play | store-provision | appstore: any Apple target (one record per app; widgets and watch apps are bundle IDs inside it, macOS a second platform on the same record). play: android (Chrome; asks before creating store apps) |
 
 Follow `project.yml: steps` when it's given: `skip (...)` means skip, `app` means the setup page
 already did it, and `mac` means list the commands for Zak. For appstore and play, run store-provision through Claude in

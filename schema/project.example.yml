@@ -8,13 +8,23 @@ icon:  # optional; set by the setup app when Zak uploads one
   type: image/png
   size: 1024x1024
 goal: Club members can see open stands and book one from their phone.
-platform: native
-targets: [ios, android]
+platform: native            # derived from targets by the setup app: native | web | desktop | cli
+targets: [ios, android, web] # every place it ships, any mix of:
+  # web, api                            web app, API / backend
+  # ios, ios-widget                     iPhone/iPad app, home-screen widget (WidgetKit)
+  # macos-app, macos-widget             Mac app, Mac desktop/Notification Center widget (WidgetKit)
+  # watchos-app                         Apple Watch app (rides the iOS app's archive)
+  # android                             Android app
+  # windows, linux                      desktop apps
+  # cli                                 scripts / command-line tool
+  # ios-widget, macos-widget and watchos-app are always SwiftUI: a non-Swift main stack gets a
+  # SwiftUI part for them (see stacks/swiftui.yml `extensions`). Old files may say `macos`: read it as macos-app.
 public_facing: true
 stack: ionic-angular        # id of a file in stacks/
+schedule: { runs: manual }  # cli only: manual | schedule (+ cron: "0 7 * * *"); left out for other targets
 repo: { host: github, owner: OutdoorIntelligence, name: stand-planner, visibility: private, scaffold_from: OutdoorIntelligence/Ember, layout: monorepo }
 data: { database: supabase, mode: remote, envs: [staging, production], use: {} }
-mobile: { bundle_id: com.emberhq.standplanner, apple_team: 7C89MV6K4H, play_account: "" }
+mobile: { bundle_id: com.emberhq.standplanner, apple_team: 7C89MV6K4H, play_account: "" }   # store targets only; extensions get .widget / .watchkitapp after it
 modules: { payments: true, observability: true, ota: true, video: false }
 stripe_account: ""
 zak_on_camera: false

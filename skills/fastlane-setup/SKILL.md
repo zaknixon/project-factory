@@ -5,8 +5,12 @@ description: Use when a project-factory build's stack has release fastlane (iOS/
 
 # fastlane setup
 
-Run only when `stack.release` is `fastlane`. iOS lanes when `ios` is in `config.targets`, Android
-lanes when `android` is. Desktop, web and CLI stacks never get here.
+Run only when `stack.release` is `fastlane`. iOS lanes when `ios`, `ios-widget` or `watchos-app` is
+in `config.targets` (widgets and the watch app are embedded in the iOS archive: no lanes of their own),
+mac lanes (`mac build` / `mac beta`, `app_platform: 'osx'`, scheme `fastlane.mac_scheme`) when
+`macos-app` or `macos-widget` is, Android lanes when `android` is. Web, CLI and non-Apple desktop
+targets never get here. match needs a profile for every bundle ID: the app plus each extension
+suffix from `stacks/swiftui.yml extensions` (`.widget`, `.watchkitapp`, `.mac`, `.mac.widget`).
 
 ## Inputs from the stack's `fastlane` block
 | Key | Becomes | Example (ionic-angular) |

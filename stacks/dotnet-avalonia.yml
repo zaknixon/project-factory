@@ -1,6 +1,7 @@
 id: dotnet-avalonia
 label: C# / .NET desktop, cross-platform (Avalonia)
 platforms: [desktop]
+targets: [macos-app, windows, linux]
 toolchain: { dotnet: "9.0" }
 runner: ubuntu-latest
 scaffold:

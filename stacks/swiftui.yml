@@ -1,11 +1,12 @@
 id: swiftui
-label: SwiftUI (iOS)
-platforms: [native]
+label: SwiftUI (iOS, iPadOS, macOS, watchOS, widgets)
+platforms: [native, desktop]
+targets: [ios, ios-widget, macos-app, macos-widget, watchos-app]
 toolchain: { xcode: "26" }
 runner: macos-15
 scaffold:
   - brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
-  - write project.yml for XcodeGen with an iOS app target {Name} and a test target, then run xcodegen generate
+  - write project.yml for XcodeGen with one target per Apple target in config.targets (see `extensions`) plus a test target, then run xcodegen generate
 install: "true"
 build: xcodebuild -scheme {Name} -destination 'generic/platform=iOS Simulator' build
 test: xcodebuild -scheme {Name} -destination 'platform=iOS Simulator,name=iPhone 17' test
@@ -20,3 +21,17 @@ fastlane:
   prebuild: "xcodegen generate"
   ios_project: "{Name}.xcodeproj"
   ios_scheme: "{Name}"
+  mac_scheme: "{Name}Mac"          # macos-app / macos-widget: lane mac beta (App Store Connect, TestFlight for Mac)
+# One Xcode target and scheme per Apple target. Bundle IDs hang off mobile.bundle_id; staging adds .staging
+# before the suffix (com.x.app.staging.widget). Every extra bundle ID goes to store-provision.
+extensions:
+  ios:          { target: "{Name}", type: application, platform: iOS, bundle_suffix: "" }
+  ios-widget:   { target: "{Name}Widget", type: app-extension, platform: iOS, bundle_suffix: ".widget", embed_in: ios, app_group: true }
+  macos-app:    { target: "{Name}Mac", type: application, platform: macOS, bundle_suffix: ".mac", scheme: "{Name}Mac" }
+  macos-widget: { target: "{Name}MacWidget", type: app-extension, platform: macOS, bundle_suffix: ".mac.widget", embed_in: macos-app, app_group: true }
+  watchos-app:  { target: "{Name}Watch", type: application.watchapp2-container, platform: watchOS, bundle_suffix: ".watchkitapp", embed_in: ios }
+notes:
+  - "Widgets read shared data through an App Group group.{bundle_id} (staging: group.{bundle_id}.staging). Add the com.apple.security.application-groups entitlement to the app and each widget."
+  - "A macos-widget needs a host Mac app: if targets has macos-widget without macos-app, add a minimal {Name}Mac host app and say so in the report."
+  - "watchOS builds ride the iOS archive (embedded watch app): no separate lane. A watch-only app (no ios target) still needs a stub iOS container."
+  - "fastlane: ios beta archives {Name} (with widget and watch app); mac beta archives {Name}Mac and uploads with upload_to_testflight(app_platform: 'osx')."

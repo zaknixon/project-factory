@@ -1,6 +1,7 @@
 id: nextjs
 label: Next.js + Tailwind + shadcn/ui
 platforms: [web]
+targets: [web, api]
 toolchain: { node: "22" }
 runner: ubuntu-latest
 scaffold:
