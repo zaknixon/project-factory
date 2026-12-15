@@ -113,7 +113,7 @@ jobs:
             }
 
             async function linearRequest(query, variables) {
-              const res = await fetch('https://api.linear.app/__ticket_prefix__phql', {
+              const res = await fetch('https://api.linear.app/graphql', {
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',
@@ -166,7 +166,7 @@ jobs:
                   .filter((l) => !keptLabels.some((k) => k.id === l.id))
                   .map((l) => l.name);
 
-                // Linear's native GitHub inte__ticket_prefix__tion often moves the ticket to
+                // Linear's native GitHub integration often moves the ticket to
                 // Done a few seconds before this runs — still strip labels then.
                 const alreadyDone = stateType === 'completed';
                 if (alreadyDone && strippedNames.length === 0) {
