@@ -1,0 +1,24 @@
+id: python-cli
+label: Python scripts / CLI (uv)
+platforms: [cli]
+toolchain: { python: "3.12", uv: "latest" }   # ci-setup: actions/setup-python@v5 + astral-sh/setup-uv@v6
+runner: ubuntu-latest
+scaffold:
+  - uv init --app --python 3.12 --no-workspace .
+  - uv add --dev ruff pytest pre-commit
+  - mkdir -p tests && printf 'def test_smoke():\n    assert True\n' > tests/test_smoke.py
+install: uv sync --frozen
+build: uv run python -m compileall -q -x '/\.venv/' .
+test: uv run pytest -q
+lint: uv run ruff check . && uv run ruff format --check .
+typecheck: ""
+gitignore: [Python]
+hooks: pre-commit
+env: { strategy: dotenv, files: ".env.{env}", var: APP_ENV }
+db_client: none
+release: none
+copyright_comment: "# "
+notes:
+  - "pre-commit hooks: ruff (lint + format) and commitizen; run `uv run pre-commit install --hook-type commit-msg --hook-type pre-push`."
+  - "Commit uv.lock: CI installs with `uv sync --frozen`."
+  - "Keep secrets in .env.{env} (gitignored); load them with python-dotenv (`uv add python-dotenv`) where a script needs them."
