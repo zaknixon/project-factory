@@ -27,6 +27,10 @@ at Zak's request.
   (`group.{bundle_id}`). A macOS app goes on the same App Store record as a second platform (+ macOS
   in App Store Connect), not a new record. Pass the extra pairs to the script below.
 
+- Records made already: when `project.yml: mobile.app_store` lists them (name, bundle_id, app_id, sku per
+  environment), skip section 2 for those, use those names, and list them in SETUP.md with their App
+  Store Connect links (`https://appstoreconnect.apple.com/apps/<app_id>`).
+
 ## 1. Bundle IDs (no password)
 ```bash
 node skills/store-provision/scripts/asc-bundle-ids.mjs \
