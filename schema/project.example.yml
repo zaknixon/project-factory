@@ -42,3 +42,6 @@ steps:                       # what the app decided; build-project follows it
   - { skill: fastlane, run: cloud }
   - { skill: appstore, run: mac }
   - { skill: play, run: mac }
+# Device-only features CI can't test (lidar, nfc, camera-depth, ...): CI skips their tests, the report lists them
+# as "test on device" with hardware_testing.devices. Empty or missing: the build infers them from the goal.
+hardware_only: []
