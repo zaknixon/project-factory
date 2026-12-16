@@ -6,8 +6,8 @@ toolchain: { xcode: "26" }
 runner: macos-15
 scaffold:
   - brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
-  - write project.yml for XcodeGen with one target per Apple target in config.targets (see `extensions`) plus a test target, then run xcodegen generate
-install: "true"
+  - write xcodegen.yml (the XcodeGen spec; project.yml is the factory's own file) with one target per Apple target in config.targets (see `extensions`) plus a test target, then run xcodegen generate --spec xcodegen.yml. The .xcodeproj is generated: gitignore it
+install: xcodegen generate --spec xcodegen.yml   # the .xcodeproj is gitignored, so every fresh clone or worktree generates it
 build: xcodebuild -scheme {Name} -destination 'generic/platform=iOS Simulator' build
 test: xcodebuild -scheme {Name} -testPlan Simulator -destination 'platform=iOS Simulator,name=iPhone 17' test   # Simulator plan skips the hardwareOnly tag
 lint: swiftlint || true
@@ -19,7 +19,7 @@ db_client: supabase-swift
 release: fastlane
 copyright_comment: "// "
 fastlane:
-  prebuild: "xcodegen generate"
+  prebuild: "xcodegen generate --spec xcodegen.yml"
   ios_project: "{Name}.xcodeproj"
   ios_scheme: "{Name}"
   mac_scheme: "{Name}Mac"          # macos-app / macos-widget: lane mac beta (App Store Connect, TestFlight for Mac)
