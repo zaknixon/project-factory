@@ -13,6 +13,7 @@ hard-code a framework: they read these keys.
 | `runner` | ci-setup | CI machine: `ubuntu-latest`, `windows-latest`, `macos-15` |
 | `gitignore` | repo-bootstrap | github/gitignore template name(s) |
 | `hooks` | repo-bootstrap | `husky` (Node), `pre-commit` (Python), `lefthook` (anything else) |
+| `tools` | build-project | Mac-wide dev tools the build installs if missing (`brew install`, `npm i -g`, `pipx install`). Listed ones install without asking; anything else asks Zak first in the hub |
 | `env.strategy` | env-setup | `ts-module`, `dotenv`, `appsettings`, `xcconfig`, `plist` |
 | `env.files` | env-setup | Canonical file per environment, with `{env}` |
 | `db_client` | supabase-setup | How the app talks to Supabase: `supabase-js`, `supabase-csharp`, `supabase-swift`, `none` |

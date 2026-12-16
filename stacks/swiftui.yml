@@ -13,6 +13,7 @@ test: xcodebuild -scheme {Name} -testPlan Simulator -destination 'platform=iOS S
 lint: swiftlint || true
 gitignore: [Swift, Global/Xcode]
 hooks: lefthook
+tools: [xcodegen, lefthook, swiftlint, xcbeautify, fastlane]   # Mac-wide dev tools the build may install (brew, npm -g, pipx) without asking
 env: { strategy: xcconfig, files: "Config/{Env}.xcconfig", var: APP_ENV }
 db_client: supabase-swift
 release: fastlane

@@ -15,6 +15,7 @@ test: npx ng test --watch=false --browsers=ChromeHeadless
 lint: npm run lint
 gitignore: [Node]
 hooks: husky
+tools: ["@ionic/cli", fastlane]   # Mac-wide dev tools the build may install (brew, npm -g, pipx) without asking
 env: { strategy: ts-module, files: "src/environments/environment.{env}.ts", var: APP_ENV }
 db_client: supabase-js
 release: fastlane
