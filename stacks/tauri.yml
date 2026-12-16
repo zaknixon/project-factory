@@ -1,6 +1,7 @@
 id: tauri
 label: Tauri + React
 platforms: [desktop]
+targets: [macos-app, windows, linux]
 toolchain: { node: "22", rust: stable }
 runner: ubuntu-latest
 scaffold:
@@ -11,6 +12,7 @@ test: cargo test --manifest-path src-tauri/Cargo.toml
 lint: npm run lint --if-present
 gitignore: [Node, Rust]
 hooks: husky
+tools: []   # Mac-wide dev tools the build may install (brew, npm -g, pipx) without asking
 env: { strategy: dotenv, files: ".env.{env}", var: APP_ENV }
 db_client: supabase-js
 release: none

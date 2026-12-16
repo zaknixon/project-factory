@@ -1,6 +1,7 @@
 id: dotnet-avalonia
 label: C# / .NET desktop, cross-platform (Avalonia)
 platforms: [desktop]
+targets: [macos-app, windows, linux]
 toolchain: { dotnet: "9.0" }
 runner: ubuntu-latest
 scaffold:
@@ -15,6 +16,7 @@ test: dotnet test --no-build -c Release
 lint: dotnet format --verify-no-changes
 gitignore: [VisualStudio]
 hooks: lefthook
+tools: [lefthook]   # Mac-wide dev tools the build may install (brew, npm -g, pipx) without asking
 env: { strategy: appsettings, files: "src/{Name}/appsettings.{Env}.json", var: DOTNET_ENVIRONMENT }
 db_client: supabase-csharp
 release: none

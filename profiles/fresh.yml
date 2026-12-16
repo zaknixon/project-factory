@@ -13,8 +13,8 @@ repo:
   merge: { squash: true, merge_commit: false, rebase: false, delete_branch_on_merge: true, auto_merge: false }
   labels: [{ name: no-ticket, color: BFBFBF }]
   commit_style: conventional
-  hooks: [husky:commit-msg, husky:pre-push]
-ci: { provider: auto, workflows: [pr-gates, pr-ticket-check, linear-on-merge] }
+  hooks: [commit-msg, pre-push]   # which hooks; the tool (husky, lefthook, pre-commit) is the stack's `hooks`
+ci: { provider: auto, workflows: [gates, ticket-check, linear-on-merge] }   # names = skills/ci-setup/templates/github/*.yml
 data: { database: supabase, mode: remote, environments: [staging, production], access: direct, auth: supabase-auth }
 environments: { names: [staging, production], env_var: APP_ENV }
 observability: { errors: sentry, analytics: posthog }

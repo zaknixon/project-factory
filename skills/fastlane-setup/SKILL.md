@@ -5,8 +5,12 @@ description: Use when a project-factory build's stack has release fastlane (iOS/
 
 # fastlane setup
 
-Run only when `stack.release` is `fastlane`. iOS lanes when `ios` is in `config.targets`, Android
-lanes when `android` is. Desktop, web and CLI stacks never get here.
+Run only when `stack.release` is `fastlane`. iOS lanes when `ios`, `ios-widget` or `watchos-app` is
+in `config.targets` (widgets and the watch app are embedded in the iOS archive: no lanes of their own),
+mac lanes (`mac build` / `mac beta`, `app_platform: 'osx'`, scheme `fastlane.mac_scheme`) when
+`macos-app` or `macos-widget` is, Android lanes when `android` is. Web, CLI and non-Apple desktop
+targets never get here. match needs a profile for every bundle ID: the app plus each extension
+suffix from `stacks/swiftui.yml extensions` (`.widget`, `.watchkitapp`, `.mac`, `.mac.widget`).
 
 ## Inputs from the stack's `fastlane` block
 | Key | Becomes | Example (ionic-angular) |
@@ -33,7 +37,17 @@ These go in `fastlane/.env.default`. The Fastfile itself never changes between s
 - `metadata`: store text and screenshots. Never submits for review or promotes a track.
 
 ## Signing and secrets
-Keys live outside the repo in `~/.app-release/` on Zak's Mac: `asc_api_key.json`,
+**Default: reuse Zak's team-wide Apple keys; never wait on new ones.** Apple team `7C89MV6K4H`.
+- App Store Connect API key: `~/.app-release/asc_api_key.json` if it exists, otherwise
+  `~/.ember-release/asc_api_key.json` (Ember's key; it is team-wide, so it works for every app).
+  Point `APP_ASC_KEY_JSON` in `fastlane/.env.default` at the one found. Never copy the key into the repo.
+- Signing: Xcode automatic signing with that API key (`-allowProvisioningUpdates` plus the
+  `-authenticationKey*` flags, as Ember's Fastfile does) and the "Apple Distribution: Zak Nixon
+  (7C89MV6K4H)" certificate already in the login Keychain. No match repo and no `MATCH_PASSWORD`:
+  Zak has none, so match stays off unless `accounts.yml` names a `match_git_url`.
+- CI only builds and tests on the simulator, so it needs no signing secrets. Releases run from
+  Zak's Mac (`bin/release`). Only `mobile-release.yml`, when turned on, needs the `ASC_*` secrets.
+Other keys live outside the repo in `~/.app-release/` on Zak's Mac: `asc_api_key.json`,
 `play-service-account.json`, `<slug>/upload.keystore` + `android-signing.properties`; match needs
 `MATCH_PASSWORD` and `apple.match_git_url` from accounts. CI secrets: `ASC_KEY_ID`, `ASC_ISSUER_ID`,
 `ASC_KEY_P8`, `MATCH_PASSWORD`, `MATCH_GIT_BASIC_AUTHORIZATION`, `PLAY_JSON_KEY`,

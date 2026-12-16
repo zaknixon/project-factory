@@ -1,6 +1,7 @@
 id: electron
 label: Electron + React
 platforms: [desktop]
+targets: [macos-app, windows, linux]
 toolchain: { node: "22" }
 runner: ubuntu-latest
 scaffold:
@@ -11,6 +12,7 @@ test: npx vitest run --passWithNoTests
 lint: npm run lint --if-present
 gitignore: [Node]
 hooks: husky
+tools: []   # Mac-wide dev tools the build may install (brew, npm -g, pipx) without asking
 env: { strategy: dotenv, files: ".env.{env}", var: APP_ENV }
 db_client: supabase-js
 release: none

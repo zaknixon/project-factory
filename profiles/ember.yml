@@ -27,14 +27,14 @@ repo:
     - { name: no-ticket, color: BFBFBF }
   branch_protection: none           # private repos on the free plan can't use it; hooks + PR gates enforce instead
   commit_style: conventional        # commitlint @commitlint/config-conventional
-  hooks: [husky:commit-msg, husky:pre-commit, husky:pre-push]   # pre-push runs npm run ci:local
+  hooks: [commit-msg, pre-commit, pre-push]   # which hooks (pre-push runs npm run ci:local); the tool is the stack's `hooks`
   claude: { claude_md: true, standards_dir: .claude/standards, worktrees_dir: claude/worktrees }
 
 ci:
   provider: github-actions
   workflows:
-    - pr-gates              # one job: npm ci, gates, karma on push/PR to develop and release/**
-    - pr-ticket-check       # PR must name a Linear ticket or carry no-ticket
+    - gates                 # one job: npm ci, gates, karma on push/PR to develop and release/** (Ember's own repo calls it pr-gates)
+    - ticket-check          # PR must name a Linear ticket or carry no-ticket (Ember: pr-ticket-check)
     - linear-on-merge       # merged PR moves its Linear ticket to Done (needs LINEAR_API_KEY secret)
   e2e: playwright
 

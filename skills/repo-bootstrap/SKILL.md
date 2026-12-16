@@ -8,6 +8,11 @@ description: Use when a project-factory build needs its code repo created and se
 Uses: `repo.*`, `scaffold_from`, `stack.scaffold`, `stack.gitignore`, `stack.hooks`,
 `stack.copyright_comment`, `copyright`, `name`, `goal`, `ticket_prefix`.
 
+
+If `repo.existing` is true the repo is already there (Zak picked it on the setup page): clone it, branch, and add only
+what is missing. Never create, rename or change the visibility of an existing repo. `repo.host` may be gitlab or
+bitbucket: use glab, or the Bitbucket API, the same way.
+
 ## 1. Create the repo on `repo.host`
 - **github**: `gh api orgs/{owner}/repos -f name={repo.name} -F private={visibility==private}`, or
   `user/repos` when the owner is Zak's account. On HTTP 403 ("not accessible by integration"), ask Zak
@@ -48,18 +53,22 @@ Uses: `repo.*`, `scaffold_from`, `stack.scaffold`, `stack.gitignore`, `stack.hoo
 - `.gitignore` from the github/gitignore templates listed in `stack.gitignore`. Append
   `!.env.staging` and `!.env.production`: they hold public values and must be tracked. Some
   scaffolds (Astro) write their own `.gitignore` that ignores `.env.production`. Remove that line.
-- Commit hooks by `stack.hooks`. Each one enforces `repo.commit_style` on commit-msg and runs
+- Commit hooks by `stack.hooks` (the tool; `project.yml: hooks` overrides it, a profile never does). `repo.hooks` lists which hooks run. Each one enforces `repo.commit_style` on commit-msg and runs
   `stack.lint` + `stack.test` on pre-push:
   - `husky`: at the repo root, install husky and commitlint first:
     `npm i -D husky @commitlint/cli @commitlint/config-conventional && npx husky init`. Then copy
     `templates/husky/*`, filling `__LINT__`, `__TYPECHECK__` and `__TEST__` (drop a line whose command
     is empty), and copy `templates/commitlint.config.js`. The pre-push hook needs installed
     packages, so push the first commit with `HUSKY=0`.
-  - `lefthook`: copy `templates/lefthook.yml`, filling in the commands
+  - `lefthook`: copy `templates/lefthook.yml` to the repo root, filling in the commands. Activate it with
+    `lefthook install` (`brew install lefthook` if missing); when the run can't (headless hub builds may
+    not write `.git/hooks`), the hub runs `lefthook install` after the build.
   - `pre-commit`: `.pre-commit-config.yaml` with commitizen and the stack's lint
 - `CLAUDE.md` from `templates/CLAUDE.md`, filled in. `__LAYOUT__` is a `## Layout` table of part,
   folder, stack and package (empty for a single app). `__EXTRA_COMMANDS__` covers run commands, adding a
   dependency, and anything the stack notes say a reader needs, such as a Node minimum.
+  `__VAULT_PATH__` is the expanded `vault.path`; drop the `## Decisions` section when
+  `vault.enabled` is false.
 - `project.yml` at the root, as given.
 - `copyright` at the top of every generated source file, using `stack.copyright_comment`.
 

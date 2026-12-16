@@ -15,6 +15,7 @@ environments: [staging, production]
 data: { database: supabase, mode: remote, auth: email }
 modules: { payments: false, observability: true, ota: false, video: false }
 observability: { errors: sentry, analytics: posthog }
+vault: { enabled: true, path: "/Users/vertiv/Documents/Software_Side_Projects/{Name}Vault" }   # Obsidian vault: inputs + decisions
 pipeline: { linear: true, weekly_planner: { day: monday, time: "07:41", tz: America/Chicago } }
 
 parts:                     # defaults per extra part kind
